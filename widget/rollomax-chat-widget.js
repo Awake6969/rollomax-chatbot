@@ -1718,7 +1718,9 @@
         {
           "wert": "beschattung",
           "text": "Beschattung",
-          "nur_zweig": "ueberdachung"
+          "nur_zweige": [
+            "ueberdachung"
+          ]
         },
         {
           "wert": "led",
