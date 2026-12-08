@@ -1565,6 +1565,615 @@
 };
   /* TEXTE_V2_END */
 
+/* FORMULAR_CHAT_BEGIN */
+  /* Automatisch erzeugt aus data/rollomax/formular_chat.json durch
+     tools/rollomax_widget_texte_sync.py. Nicht händisch bearbeiten,
+     sonst weicht `check` ab. */
+  const FORMULAR_CHAT = {
+  "status": "ccc",
+  "hinweis": "Eine Quelle für Fragebaum, Platzhalter-Texte und Zählregel (Task 1, Plan docs/superpowers/plans/2026-11-24-rollomax-fast-answer.md, Vorlage docs/superpowers/plans/2026-10-29-rollomax-formular-chat.md). Alle Werte unter \"texte\" und jedes Options-\"text\" sind Platzhalter: CCC formuliert den Besucher-Wortlaut erst vor dem Livegang (Gesetz Externe Kommunikation). Ausnahme ist \"texte.sofort_angekommen\": Raphaels wörtlich festgelegter Sofort-Satz (24.11.2026), siehe \"texte_quelle\". Ruling R4 (SDD-Ledger 29.10.2026): formularfeld für den Schritt anzahl bleibt der ASCII-Payload-Schlüssel der Website (siehe tools/rollomax_formular_chat.py, Website QuickInquiryCard.tsx:27, :140), nicht die Tabellen-Schreibweise mit Umlaut. Kaufberater-Zweige (kaufberater_fenster, kaufberater_outdoor) und kaufberater_linien stehen schon hier (D2 ENTSCHIEDEN), liegen aber hinter dem Prototyp-Schnitt und werden erst in Welle 2 gelesen.",
+  "seiten": {
+    "glasdach": "ueberdachung",
+    "carport-modena": "ueberdachung",
+    "lamellendach": "pergola_lamellendach",
+    "faltpergola-milano": "pergola_lamellendach",
+    "faltpergola-portofino": "pergola_lamellendach",
+    "faltpergola-palermo": "pergola_lamellendach",
+    "faltpergola-verona": "pergola_lamellendach",
+    "pergolamarkisen": "pergola_lamellendach",
+    "pergolamarkise-perea-p20": "pergola_lamellendach",
+    "pergolamarkise-perea-p40": "pergola_lamellendach",
+    "pergolamarkise-perea-p60": "pergola_lamellendach"
+  },
+  "schaetzung": [
+    "carport-modena"
+  ],
+  "zweige": {
+    "ueberdachung": [
+      "anzahl",
+      "tiefe",
+      "farbe",
+      "montage",
+      "untergrund",
+      "extras",
+      "fotos",
+      "aufmass_wunsch",
+      "zeitfenster",
+      "adresse",
+      "zugang",
+      "erreichbarkeit"
+    ],
+    "pergola_lamellendach": [
+      "anzahl",
+      "tiefe",
+      "bedienung",
+      "strom",
+      "farbe",
+      "montage",
+      "extras",
+      "fotos",
+      "aufmass_wunsch",
+      "zeitfenster",
+      "adresse",
+      "zugang",
+      "erreichbarkeit"
+    ],
+    "kaufberater_fenster": [
+      "aufmass_wunsch",
+      "zeitfenster",
+      "fotos"
+    ],
+    "kaufberater_outdoor": [
+      "aufmass_wunsch",
+      "zeitfenster",
+      "fotos"
+    ]
+  },
+  "kaufberater_linien": {
+    "odl": "kaufberater_outdoor",
+    "wsys": "kaufberater_fenster",
+    "wsysPlus": "kaufberater_fenster"
+  },
+  "sofort_prioritaet": [
+    "aufmass_wunsch",
+    "zeitfenster",
+    "tiefe",
+    "anzahl",
+    "bedienung",
+    "fotos"
+  ],
+  "schritte": {
+    "anzahl": {
+      "typ": "zahl",
+      "feld": "anzahl",
+      "intake_spalte": "anzahl",
+      "formularfeld": "stueckzahl",
+      "nur_wenn": null,
+      "optionen": null,
+      "max_len": null
+    },
+    "tiefe": {
+      "typ": "zahl_cm",
+      "feld": "tiefe_cm",
+      "intake_spalte": "masse_text",
+      "formularfeld": null,
+      "nur_wenn": null,
+      "optionen": null,
+      "max_len": null
+    },
+    "bedienung": {
+      "typ": "auswahl",
+      "feld": "bedienung",
+      "intake_spalte": "bedienung",
+      "formularfeld": "antrieb",
+      "nur_wenn": null,
+      "optionen": [
+        {
+          "wert": "motor",
+          "text": "Mit Motor"
+        },
+        {
+          "wert": "manuell",
+          "text": "Von Hand"
+        },
+        {
+          "wert": "unbekannt",
+          "text": "Weiß ich noch nicht"
+        }
+      ],
+      "max_len": null
+    },
+    "strom": {
+      "typ": "auswahl",
+      "feld": "strom",
+      "intake_spalte": "strom",
+      "formularfeld": null,
+      "nur_wenn": {
+        "feld": "bedienung",
+        "wert": "motor"
+      },
+      "optionen": [
+        {
+          "wert": "ja",
+          "text": "Ja"
+        },
+        {
+          "wert": "nein",
+          "text": "Nein"
+        },
+        {
+          "wert": "unbekannt",
+          "text": "Weiß ich nicht"
+        }
+      ],
+      "max_len": null
+    },
+    "farbe": {
+      "typ": "auswahl",
+      "feld": "farbe",
+      "intake_spalte": "farbe",
+      "formularfeld": null,
+      "nur_wenn": null,
+      "optionen": [
+        {
+          "wert": "anthrazit",
+          "text": "Anthrazit"
+        },
+        {
+          "wert": "weiß",
+          "text": "Weiß"
+        },
+        {
+          "wert": "ral",
+          "text": "Andere Wunschfarbe (RAL)"
+        },
+        {
+          "wert": "unbekannt",
+          "text": "Noch nicht entschieden"
+        }
+      ],
+      "max_len": null
+    },
+    "montage": {
+      "typ": "auswahl",
+      "feld": "montage",
+      "intake_spalte": "einbauart",
+      "formularfeld": null,
+      "nur_wenn": null,
+      "optionen": [
+        {
+          "wert": "wand",
+          "text": "An der Hauswand"
+        },
+        {
+          "wert": "freistehend",
+          "text": "Freistehend"
+        },
+        {
+          "wert": "unbekannt",
+          "text": "Weiß ich noch nicht"
+        }
+      ],
+      "max_len": null
+    },
+    "untergrund": {
+      "typ": "auswahl",
+      "feld": "untergrund",
+      "intake_spalte": null,
+      "formularfeld": null,
+      "nur_wenn": null,
+      "optionen": [
+        {
+          "wert": "fliesen",
+          "text": "Fliesen oder Platten"
+        },
+        {
+          "wert": "beton",
+          "text": "Beton"
+        },
+        {
+          "wert": "wiese",
+          "text": "Wiese oder Erde"
+        },
+        {
+          "wert": "unbekannt",
+          "text": "Weiß ich nicht"
+        }
+      ],
+      "max_len": null
+    },
+    "extras": {
+      "typ": "mehrfach",
+      "feld": "extras",
+      "intake_spalte": null,
+      "formularfeld": null,
+      "nur_wenn": null,
+      "optionen": [
+        {
+          "wert": "seitenwand",
+          "text": "Seitenwand"
+        },
+        {
+          "wert": "beschattung",
+          "text": "Beschattung",
+          "nur_zweige": [
+            "ueberdachung"
+          ]
+        },
+        {
+          "wert": "led",
+          "text": "LED-Beleuchtung"
+        },
+        {
+          "wert": "heizstrahler",
+          "text": "Heizstrahler"
+        },
+        {
+          "wert": "nichts",
+          "text": "Keine Extras"
+        }
+      ],
+      "max_len": null
+    },
+    "fotos": {
+      "typ": "foto",
+      "feld": "foto_tokens",
+      "intake_spalte": null,
+      "formularfeld": null,
+      "nur_wenn": null,
+      "optionen": null,
+      "max_len": null
+    },
+    "aufmass_wunsch": {
+      "typ": "auswahl",
+      "feld": "aufmass_wunsch",
+      "intake_spalte": null,
+      "formularfeld": null,
+      "nur_wenn": null,
+      "optionen": [
+        {
+          "wert": "eigene_masse",
+          "text": "Ich messe selbst"
+        },
+        {
+          "wert": "vor_ort",
+          "text": "Termin bei mir vor Ort"
+        },
+        {
+          "wert": "schauraum",
+          "text": "Termin im Schauraum",
+          "nur_zweige": [
+            "kaufberater_fenster",
+            "kaufberater_outdoor"
+          ]
+        },
+        {
+          "wert": "unbekannt",
+          "text": "Noch nicht entschieden"
+        }
+      ],
+      "max_len": null
+    },
+    "zeitfenster": {
+      "typ": "mehrfach",
+      "feld": "zeitfenster",
+      "intake_spalte": null,
+      "formularfeld": null,
+      "nur_wenn": {
+        "feld": "aufmass_wunsch",
+        "wert": [
+          "vor_ort",
+          "schauraum"
+        ]
+      },
+      "optionen": [
+        {
+          "wert": "mo",
+          "text": "Montag"
+        },
+        {
+          "wert": "di",
+          "text": "Dienstag"
+        },
+        {
+          "wert": "mi",
+          "text": "Mittwoch"
+        },
+        {
+          "wert": "do",
+          "text": "Donnerstag"
+        },
+        {
+          "wert": "fr",
+          "text": "Freitag"
+        },
+        {
+          "wert": "sa",
+          "text": "Samstag"
+        },
+        {
+          "wert": "vormittags",
+          "text": "Vormittags"
+        },
+        {
+          "wert": "nachmittags",
+          "text": "Nachmittags"
+        },
+        {
+          "wert": "egal",
+          "text": "Ich bin flexibel"
+        }
+      ],
+      "max_len": null
+    },
+    "adresse": {
+      "typ": "freitext",
+      "feld": "adresse_montage",
+      "intake_spalte": null,
+      "formularfeld": null,
+      "nur_wenn": {
+        "feld": "aufmass_wunsch",
+        "wert": "vor_ort"
+      },
+      "optionen": null,
+      "max_len": 120
+    },
+    "zugang": {
+      "typ": "auswahl",
+      "feld": "zugang",
+      "intake_spalte": "stockwerk",
+      "formularfeld": null,
+      "nur_wenn": null,
+      "optionen": [
+        {
+          "wert": "eg",
+          "text": "Erdgeschoss"
+        },
+        {
+          "wert": "og1_3",
+          "text": "1. bis 3. Stock"
+        },
+        {
+          "wert": "og4",
+          "text": "Ab 4. Stock"
+        },
+        {
+          "wert": "dg",
+          "text": "Dachgeschoss"
+        },
+        {
+          "wert": "unbekannt",
+          "text": "Weiß ich nicht"
+        }
+      ],
+      "max_len": null
+    },
+    "erreichbarkeit": {
+      "typ": "freitext",
+      "feld": "erreichbarkeit",
+      "intake_spalte": null,
+      "formularfeld": null,
+      "nur_wenn": null,
+      "optionen": null,
+      "max_len": 80
+    }
+  },
+  "texte": {
+    "sofort_angekommen": "Ihre Anfrage ist bei uns angekommen, für eine schnellere Einschätzung gleich hier weiter.",
+    "formular_angekommen": "Danke, Ihre Anfrage ist bei uns angekommen.",
+    "formular_zusammenfassung": "Sie haben {produkt} mit {breite_cm} cm Breite und {hoehe_cm} cm Höhe angefragt. Stückzahl: {stueckzahl}.",
+    "formular_angebot_schneller": "Mit ein paar kurzen Antworten können wir Ihre Anfrage schneller einschätzen. Möchten Sie gleich weitermachen?",
+    "formular_ja": "Ja, gerne",
+    "formular_nein": "Nein, danke",
+    "formular_nein_danke": "Alles klar, vielen Dank für Ihre Anfrage!",
+    "frage_anzahl": "Wie viele Stück benötigen Sie?",
+    "frage_tiefe": "Wie weit soll die Überdachung von der Hauswand nach vorne reichen? Bitte in Zentimetern angeben.",
+    "frage_bedienung": "Möchten Sie die Bedienung per Motor oder von Hand?",
+    "frage_strom": "Gibt es an der vorgesehenen Stelle bereits einen Stromanschluss?",
+    "frage_farbe": "Welche Farbe hätten Sie gerne?",
+    "frage_montage": "Soll die Konstruktion an der Hauswand befestigt werden oder frei stehen?",
+    "frage_untergrund": "Wie sieht der Boden an der vorgesehenen Stelle aus?",
+    "frage_extras": "Was hätten Sie gerne zusätzlich dabei? Sie können mehrere Optionen auswählen.",
+    "frage_fotos": "Haben Sie Fotos von der Stelle, an der die Montage geplant ist? Diese können Sie gerne hier hochladen. Das ist freiwillig.",
+    "frage_aufmass_wunsch": "Möchten Sie selbst messen oder lieber einen Termin bei Ihnen vor Ort oder in unserem Schauraum vereinbaren?",
+    "frage_zeitfenster": "Welche Tage oder Tageszeiten passen Ihnen für einen Termin? Sie können mehrere auswählen.",
+    "frage_adresse": "An welcher Adresse soll der Termin vor Ort stattfinden?",
+    "frage_zugang": "In welchem Stockwerk befindet sich die Stelle, an der montiert werden soll?",
+    "frage_erreichbarkeit": "Wann sind Sie telefonisch am besten erreichbar?",
+    "weiss_nicht": "Weiß ich nicht",
+    "weiter": "Weiter",
+    "masse_rueckfrage": "Kann es sein, dass sich bei diesem Maß ein Tippfehler eingeschlichen hat? Bitte prüfen Sie die Angabe in Zentimetern.",
+    "formular_danke_ende": "Vielen Dank für Ihre Angaben! Damit helfen Sie uns, Ihre Anfrage besser einzuschätzen.",
+    "formular_zu_spaet": "Dieser Chat ist bereits abgeschlossen. Weitere Angaben können Sie gerne direkt mit unserem Büro besprechen.",
+    "formular_antwort_ersatz": "Das hat leider nicht geklappt. Bitte geben Sie Ihre Antwort noch einmal ein."
+  },
+  "texte_quelle": {
+    "sofort_angekommen": "raphael_24.11.2026"
+  },
+  "buero": {
+    "betreff_praefix": "Chat-Anfrage",
+    "block_titel": "Chat-Angaben",
+    "kennung_label": "Anfrage-Nummer",
+    "labels": {
+      "anzahl": "Anzahl",
+      "tiefe": "Tiefe (cm)",
+      "bedienung": "Bedienung",
+      "strom": "Strom",
+      "farbe": "Farbe",
+      "montage": "Montage",
+      "untergrund": "Untergrund",
+      "extras": "Extras",
+      "fotos": "Fotos",
+      "aufmass_wunsch": "Aufmaß-Wunsch",
+      "zeitfenster": "Zeitfenster",
+      "adresse": "Adresse",
+      "zugang": "Zugang",
+      "erreichbarkeit": "Erreichbarkeit"
+    },
+    "merkmal_terminwunsch": "Terminwunsch: Ja | {zeitfenster}",
+    "zeitfenster_labels": {
+      "mo": "Mo",
+      "di": "Di",
+      "mi": "Mi",
+      "do": "Do",
+      "fr": "Fr",
+      "sa": "Sa",
+      "vormittags": "Vormittags",
+      "nachmittags": "Nachmittags",
+      "egal": "Flexibel"
+    }
+  }
+};
+  /* FORMULAR_CHAT_END */
+
+  /* ── Formular-Chat (Fast-Answer Welle 2, Task 9): reine Funktionen ──────
+     Plan docs/superpowers/plans/2026-11-24-rollomax-fast-answer.md Task 9. Nur
+     formularStart und die Sofort-Fragen (Prototyp-Schnitt); kaufberaterStart liegt
+     hinter dem Schnitt und wird hier nicht gebaut. ──────────────────────────── */
+
+  // Submission-ID der Website (Global Constraints Plan 2026-11-24 Zeile 42,
+  // Website `makeId("rm")`, `src/lib/submitLead.ts:76-82`). Namens- und wertgleich
+  // mit tools/rollomax_formular_chat.py FORMULAR_ID_RE.
+  var FORMULAR_ID_RE = /^rm-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+  // Formular-Chat endet spätestens 10 Minuten nach dem Öffnen (formularAktiv), gleich
+  // dem Deckel des Formular-Chat-Halts (Plan 2026-11-24, Global Constraints; die Vorlage
+  // 2026-10-29 nannte 15 Minuten).
+  var FORMULAR_DECKEL_MS = 10 * 60 * 1000;
+
+  function formularKontextGueltig(ctx) {
+    if (!ctx || typeof ctx !== 'object') return false;
+    if (typeof ctx.submission_id !== 'string' || !FORMULAR_ID_RE.test(ctx.submission_id)) return false;
+    if (typeof ctx.produkt_slug !== 'string' || !ctx.produkt_slug) return false;
+    if (typeof ctx.produkt !== 'string' || !ctx.produkt) return false;
+    if (typeof ctx.breite_cm !== 'number' || !isFinite(ctx.breite_cm) || ctx.breite_cm <= 0) return false;
+    if (typeof ctx.hoehe_cm !== 'number' || !isFinite(ctx.hoehe_cm) || ctx.hoehe_cm <= 0) return false;
+    return true;
+  }
+
+  // Website-Slug (Hero-Formular, `seiten`) -> Zweig. Kaufberater-Linien (`kaufberater_linien`)
+  // bleiben hinter dem Prototyp-Schnitt (kaufberaterStart baut Task 9 nicht).
+  function zweigFuerFormular(produktSlug) {
+    return (FORMULAR_CHAT.seiten && FORMULAR_CHAT.seiten[produktSlug]) || null;
+  }
+
+  // "3,5 m" -> 350, "350" -> 350; plausibel 20 bis 1500 cm, sonst einmal masse_rueckfrage.
+  // JS-Spiegel von tools/rollomax_formular_chat.py (Vorlage-Verhalten, Task 1 Docstring).
+  function parseCm(text) {
+    var raw = String(text || '').trim().toLowerCase();
+    var istMeter = /m\s*$/.test(raw);
+    var normalisiert = raw.replace(/[^0-9.,]/g, '').replace(',', '.');
+    var num = parseFloat(normalisiert);
+    if (!isFinite(num)) return { cm: null, plausibel: false };
+    var cm = Math.round(istMeter ? num * 100 : num);
+    return { cm: cm, plausibel: cm >= 20 && cm <= 1500 };
+  }
+
+  function masseText(ctx, antworten) {
+    var teile = [];
+    if (ctx && ctx.breite_cm) teile.push('Breite ' + ctx.breite_cm + ' cm');
+    if (ctx && ctx.hoehe_cm) teile.push('Höhe ' + ctx.hoehe_cm + ' cm');
+    var tiefe = antworten && antworten.tiefe_cm;
+    if (tiefe) teile.push('Tiefe ' + tiefe + ' cm');
+    return teile.join(', ');
+  }
+
+  // Ruling R4 (Task 1, tools/rollomax_formular_chat.py): "anzahl" prüft gegen den
+  // ASCII-Payload-Schlüssel "stueckzahl", "bedienung" gegen "antrieb" der Website.
+  function formularFelderAusCtx(ctx) {
+    return { stueckzahl: ctx && ctx.stueckzahl, antrieb: ctx && ctx.antrieb };
+  }
+
+  function nurWennErfuellt(nurWenn, antworten) {
+    if (!nurWenn || !antworten) return true;
+    var erlaubt = nurWenn.wert;
+    var erlaubtListe = Array.isArray(erlaubt) ? erlaubt : [erlaubt];
+    return erlaubtListe.indexOf(antworten[nurWenn.feld]) !== -1;
+  }
+
+  // Options-Liste eines Schritts, gefiltert nach nur_zweige (z. B. "schauraum" nur in
+  // den Kaufberater-Zweigen, Task 1 Plan Zeile 175) - eine Formular-Frage zeigt nie
+  // eine Option, die nur für einen anderen Zweig gilt.
+  function optionenFuerFormular(schrittId, zweig) {
+    var meta = (FORMULAR_CHAT.schritte && FORMULAR_CHAT.schritte[schrittId]) || {};
+    var optionen = meta.optionen || [];
+    return optionen.filter(function(opt) {
+      return !opt.nur_zweige || opt.nur_zweige.indexOf(zweig) !== -1;
+    });
+  }
+
+  // JS-Spiegel von tools/rollomax_formular_chat.py sofort_fragen (Task 1): höchstens
+  // aufmass_wunsch, zeitfenster, dann genau eine offene Sachfrage aus sofort_prioritaet.
+  // `antworten` wirkt nur auf die nur_wenn-Bedingung von zeitfenster (zählt zeitfenster
+  // nach der jeweils aktuellen aufmass_wunsch-Antwort neu, Review Focus).
+  function sofortFragen(zweig, ctx, antworten) {
+    var formularFelder = formularFelderAusCtx(ctx || {});
+    var zweigSchritte = (FORMULAR_CHAT.zweige && FORMULAR_CHAT.zweige[zweig]) || [];
+    var schritte = FORMULAR_CHAT.schritte || {};
+    var prioritaet = FORMULAR_CHAT.sofort_prioritaet || [];
+
+    function offen(schrittId) {
+      var formularfeld = (schritte[schrittId] || {}).formularfeld;
+      return !(formularfeld && formularFelder[formularfeld]);
+    }
+
+    var fragen = [];
+    if (zweigSchritte.indexOf('aufmass_wunsch') !== -1 && offen('aufmass_wunsch')) {
+      fragen.push('aufmass_wunsch');
+    }
+    if (zweigSchritte.indexOf('zeitfenster') !== -1 && offen('zeitfenster')) {
+      var nurWenn = (schritte.zeitfenster || {}).nur_wenn;
+      if (nurWennErfuellt(nurWenn, antworten)) fragen.push('zeitfenster');
+    }
+    for (var i = 0; i < prioritaet.length; i++) {
+      var sid = prioritaet[i];
+      if (sid === 'aufmass_wunsch' || sid === 'zeitfenster') continue;
+      if (zweigSchritte.indexOf(sid) !== -1 && offen(sid)) {
+        fragen.push(sid);
+        break; // genau eine offene Sachfrage, nie mehrere
+      }
+    }
+    return fragen.slice(0, 3);
+  }
+
+  // "Rest des Fragebaums" nach den Sofort-Fragen (Knopf "weitere Angaben"): alle
+  // Zweig-Schritte, die noch nicht beantwortet sind, deren Formularfeld nicht schon
+  // aus dem Hero-Formular kommt und deren nur_wenn-Bedingung erfüllt ist.
+  function buildFormularSchritte(zweig, ctx, antworten) {
+    var formularFelder = formularFelderAusCtx(ctx || {});
+    var zweigSchritte = (FORMULAR_CHAT.zweige && FORMULAR_CHAT.zweige[zweig]) || [];
+    var schritte = FORMULAR_CHAT.schritte || {};
+    var beantwortet = antworten || {};
+    var rest = [];
+    for (var i = 0; i < zweigSchritte.length; i++) {
+      var schrittId = zweigSchritte[i];
+      if (Object.prototype.hasOwnProperty.call(beantwortet, schrittId)) continue;
+      var meta = schritte[schrittId] || {};
+      if (meta.formularfeld && formularFelder[meta.formularfeld]) continue;
+      if (!nurWennErfuellt(meta.nur_wenn, beantwortet)) continue;
+      rest.push(schrittId);
+    }
+    return rest;
+  }
+
+  // Nicht beendet und höchstens 10 Minuten seit Start (Deckel).
+  function formularAktiv(state, nowMs) {
+    if (!state || state.beendet) return false;
+    var now = typeof nowMs === 'number' ? nowMs : Date.now();
+    return (now - state.startMs) <= FORMULAR_DECKEL_MS;
+  }
+
+  // 'oeffnen' nur, wenn /webhook/intake den Formular-Chat als aktiv meldet.
+  function formularStartEntscheidung(antwort) {
+    return (antwort && antwort.formular === 'aktiv') ? 'oeffnen' : 'nichts';
+  }
+
+  // null im Formular-Modus (keine Begrüßung, Task 9 Interfaces); sonst wie heute.
+  function begruessungFuer(modus, pathname) {
+    if (modus === 'formular') return null;
+    return isUdPage(pathname) ? UD_WELCOME_MSG : WELCOME_MSG;
+  }
+
     /* ── Welcome message (Wortlaut aus TEXTE_V2, Task 1) ────────────────── */
   const WELCOME_MSG = TEXTE_V2.begruessung;
 
@@ -1690,6 +2299,353 @@
       this._inChatProactiveShown = false;
       this._lastActivityTime = Date.now();
       this._abVariant = null;
+      // Formular-Chat (Fast-Answer Task 9): {submissionId, ctx, zweig, antworten,
+      // startMs, beendet, phase} solange apiFormularStart() geöffnet hat, sonst null.
+      this._formular = null;
+      this._formularStartPromise = null;
+      this._formularStartSubmissionId = null;
+    }
+
+    /* ── Formular-Chat: öffentliche Schnittstelle (window.RolloMaxChat.formularStart) ── */
+    apiFormularStart(ctx) {
+      var self = this;
+      if (!formularKontextGueltig(ctx)) return Promise.resolve('kontext_ungueltig');
+      if (sessionStorage.getItem('rollomax_formular_gestartet') === ctx.submission_id) {
+        return Promise.resolve('schon_gestartet');
+      }
+      // Ein laufender Start je submission_id wird wiederverwendet statt doppelt zu öffnen.
+      if (this._formularStartPromise && this._formularStartSubmissionId === ctx.submission_id) {
+        return this._formularStartPromise;
+      }
+      this._formularStartSubmissionId = ctx.submission_id;
+      this._formularStartPromise = this._apiFormularStartIntern(ctx).then(function(ergebnis) {
+        self._formularStartPromise = null;
+        return ergebnis;
+      }, function() {
+        self._formularStartPromise = null;
+        return 'nichts';
+      });
+      return this._formularStartPromise;
+    }
+
+    async _apiFormularStartIntern(ctx) {
+      var zweig = zweigFuerFormular(ctx.produkt_slug);
+      if (!zweig) return 'kein_zweig';
+      sessionStorage.setItem('rollomax_formular_gestartet', ctx.submission_id);
+
+      var antwort = null;
+      try {
+        var controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        var timer = controller ? setTimeout(function() { controller.abort(); }, 4000) : null;
+        var resp = await fetch(this.apiUrl + '/webhook/intake', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json; charset=utf-8', 'X-Widget-Token': this.token },
+          body: JSON.stringify({
+            session_id: this.sessionId,
+            variant: 'formular',
+            formular_submission_id: ctx.submission_id,
+            schritt: 'geoeffnet',
+            werte: {}
+          }),
+          signal: controller ? controller.signal : undefined
+        });
+        if (timer) clearTimeout(timer);
+        antwort = await resp.json().catch(function() { return null; });
+      } catch (e) {
+        antwort = null;
+      }
+
+      if (formularStartEntscheidung(antwort) !== 'oeffnen') return 'nichts';
+
+      this._formular = {
+        submissionId: ctx.submission_id,
+        ctx: ctx,
+        zweig: zweig,
+        antworten: {},
+        startMs: Date.now(),
+        beendet: false,
+        phase: 'sofort'
+      };
+
+      if (!this.isOpen) {
+        this.showChat();
+      } else {
+        this.showChatUI();
+      }
+      this.trackEvent('formular_chat_opened', { value: 'formular' });
+      this.trackEvent('step_reached', { step: 'f_angekommen', value: 'formular' });
+      this.addMessage(FORMULAR_CHAT.texte.sofort_angekommen, 'bot');
+      this.renderFormularFrage();
+      return 'oeffnen';
+    }
+
+    /* ── Formular-Chat: Sofort-Fragen, danach Rest des Fragebaums ───────── */
+    renderFormularFrage() {
+      var formular = this._formular;
+      if (!formular || formular.beendet) return;
+
+      if (formular.phase === 'sofort') {
+        var naechste = this.naechsteSofortFrage(formular);
+        if (naechste) {
+          this.stelleFormularFrage(naechste);
+          return;
+        }
+        formular.phase = 'angebot_weitere';
+        this.addMessage(FORMULAR_CHAT.texte.formular_angebot_schneller, 'bot', { formularWeitere: true });
+        return;
+      }
+
+      if (formular.phase === 'rest') {
+        var rest = buildFormularSchritte(formular.zweig, formular.ctx, formular.antworten);
+        if (rest.length) {
+          this.stelleFormularFrage(rest[0]);
+          return;
+        }
+        this.beendeFormular(true);
+      }
+    }
+
+    naechsteSofortFrage(formular) {
+      var liste = sofortFragen(formular.zweig, formular.ctx, formular.antworten);
+      for (var i = 0; i < liste.length; i++) {
+        if (!Object.prototype.hasOwnProperty.call(formular.antworten, liste[i])) return liste[i];
+      }
+      return null;
+    }
+
+    stelleFormularFrage(schrittId) {
+      var text = (FORMULAR_CHAT.texte && FORMULAR_CHAT.texte['frage_' + schrittId]) || '';
+      this.trackEvent('step_reached', { step: 'f_' + schrittId, value: 'formular' });
+      this.addMessage(text, 'bot', { formularStep: schrittId });
+    }
+
+    answerFormularStep(schrittId, value, label) {
+      var formular = this._formular;
+      if (!formular || formular.beendet) return;
+      // Deckel abgelaufen: Die Anfrage ist schon weitergegeben, der Server kennt keine
+      // Ergänzung mehr. Wie bei zu_spaet beenden, statt die Antwort ohne Formular-ID
+      // als normalen Intake-Schritt zu senden.
+      if (!formularAktiv(formular)) {
+        this.formularZuSpaet(formular);
+        return;
+      }
+      this._lastActivityTime = Date.now();
+      this.addMessage(label, 'user');
+      formular.antworten[schrittId] = value;
+
+      var meta = (FORMULAR_CHAT.schritte && FORMULAR_CHAT.schritte[schrittId]) || {};
+      var feld = meta.intake_spalte || schrittId;
+      var werte = {};
+      werte[feld] = value;
+      this.sendIntakeStep(schrittId, werte);
+
+      this.renderFormularFrage();
+    }
+
+    createFormularWeitereCard() {
+      var self = this;
+      var wrap = document.createElement('div');
+      wrap.className = 'intake-options';
+      var jaBtn = document.createElement('button');
+      jaBtn.className = 'intake-option-btn';
+      jaBtn.type = 'button';
+      jaBtn.textContent = FORMULAR_CHAT.texte.formular_ja || '';
+      var neinBtn = document.createElement('button');
+      neinBtn.className = 'intake-option-btn';
+      neinBtn.type = 'button';
+      neinBtn.textContent = FORMULAR_CHAT.texte.formular_nein || '';
+      var sperren = function() {
+        wrap.classList.add('is-answered');
+        jaBtn.disabled = true;
+        neinBtn.disabled = true;
+      };
+      jaBtn.addEventListener('click', function() {
+        if (wrap.classList.contains('is-answered')) return;
+        if (!self._formular || self._formular.beendet) return;
+        sperren();
+        jaBtn.classList.add('selected');
+        self.addMessage(jaBtn.textContent, 'user');
+        self.trackEvent('step_reached', { step: 'f_weitere_ja', value: 'formular' });
+        self._formular.phase = 'rest';
+        self.renderFormularFrage();
+      });
+      neinBtn.addEventListener('click', function() {
+        if (wrap.classList.contains('is-answered')) return;
+        if (!self._formular || self._formular.beendet) return;
+        sperren();
+        neinBtn.classList.add('selected');
+        self.addMessage(neinBtn.textContent, 'user');
+        self.trackEvent('step_reached', { step: 'f_weitere_nein', value: 'formular' });
+        self.beendeFormular(false);
+      });
+      wrap.appendChild(jaBtn);
+      wrap.appendChild(neinBtn);
+      return wrap;
+    }
+
+    createFormularCard(schrittId) {
+      var self = this;
+      var formular = this._formular;
+      var zweig = formular ? formular.zweig : null;
+      var meta = (FORMULAR_CHAT.schritte && FORMULAR_CHAT.schritte[schrittId]) || {};
+      var wrap = document.createElement('div');
+      wrap.className = 'intake-card formular-card';
+
+      if (meta.typ === 'auswahl' || meta.typ === 'mehrfach') {
+        var optionen = optionenFuerFormular(schrittId, zweig);
+        var optWrap = document.createElement('div');
+        optWrap.className = 'intake-options';
+        var mehrfach = meta.typ === 'mehrfach';
+        var ausgewaehlt = [];
+        var weiterBtn = null;
+        optionen.forEach(function(opt) {
+          var btn = document.createElement('button');
+          btn.className = 'intake-option-btn';
+          btn.type = 'button';
+          btn.textContent = opt.text;
+          btn.addEventListener('click', function() {
+            if (optWrap.classList.contains('is-answered')) return;
+            if (!mehrfach) {
+              optWrap.classList.add('is-answered');
+              Array.prototype.forEach.call(optWrap.querySelectorAll('.intake-option-btn'), function(b) { b.disabled = true; });
+              btn.classList.add('selected');
+              self.answerFormularStep(schrittId, opt.wert, opt.text);
+              return;
+            }
+            var idx = ausgewaehlt.indexOf(opt.wert);
+            if (idx === -1) { ausgewaehlt.push(opt.wert); btn.classList.add('selected'); }
+            else { ausgewaehlt.splice(idx, 1); btn.classList.remove('selected'); }
+            if (weiterBtn) weiterBtn.disabled = ausgewaehlt.length === 0;
+          });
+          optWrap.appendChild(btn);
+        });
+        wrap.appendChild(optWrap);
+        if (mehrfach) {
+          weiterBtn = document.createElement('button');
+          weiterBtn.className = 'intake-freitext-btn';
+          weiterBtn.type = 'button';
+          weiterBtn.textContent = FORMULAR_CHAT.texte.weiter || '';
+          weiterBtn.disabled = true;
+          weiterBtn.addEventListener('click', function() {
+            if (optWrap.classList.contains('is-answered')) return;
+            optWrap.classList.add('is-answered');
+            Array.prototype.forEach.call(optWrap.querySelectorAll('.intake-option-btn'), function(b) { b.disabled = true; });
+            weiterBtn.disabled = true;
+            var texte = optionen.filter(function(o) { return ausgewaehlt.indexOf(o.wert) !== -1; }).map(function(o) { return o.text; });
+            self.answerFormularStep(schrittId, ausgewaehlt.slice(), texte.join(', '));
+          });
+          wrap.appendChild(weiterBtn);
+        }
+        return wrap;
+      }
+
+      if (meta.typ === 'foto') {
+        // Prototyp-Schnitt (Task 9): kein Foto-Upload im Formular-Chat, nur ein
+        // Weiter-Knopf. Echter Upload bleibt offen (siehe Rückmeldung an Main).
+        var fotoWrap = document.createElement('div');
+        fotoWrap.className = 'intake-options';
+        var weiterFoto = document.createElement('button');
+        weiterFoto.className = 'intake-option-btn';
+        weiterFoto.type = 'button';
+        weiterFoto.textContent = FORMULAR_CHAT.texte.weiter || '';
+        weiterFoto.addEventListener('click', function() {
+          if (fotoWrap.classList.contains('is-answered')) return;
+          fotoWrap.classList.add('is-answered');
+          weiterFoto.disabled = true;
+          self.answerFormularStep(schrittId, 'weiter', weiterFoto.textContent);
+        });
+        fotoWrap.appendChild(weiterFoto);
+        wrap.appendChild(fotoWrap);
+        return wrap;
+      }
+
+      // zahl, zahl_cm, freitext: Eingabefeld mit "Weiß ich nicht"-Ausweg.
+      var freiWrap = document.createElement('div');
+      freiWrap.className = 'intake-freitext';
+      var input = document.createElement('input');
+      input.type = 'text';
+      var sendBtn = document.createElement('button');
+      sendBtn.className = 'intake-freitext-btn';
+      sendBtn.type = 'button';
+      sendBtn.textContent = FORMULAR_CHAT.texte.weiter || '';
+      var beantwortet = false;
+      var sperrenFreitext = function() {
+        beantwortet = true;
+        input.disabled = true;
+        sendBtn.disabled = true;
+        skipBtn.disabled = true;
+      };
+      var submit = function() {
+        if (beantwortet) return;
+        var val = input.value.trim();
+        if (!val) return;
+        if (meta.typ === 'zahl_cm') {
+          var parsed = parseCm(val);
+          if (!parsed.plausibel) {
+            self.addMessage(FORMULAR_CHAT.texte.masse_rueckfrage || '', 'bot');
+            return;
+          }
+          sperrenFreitext();
+          self.answerFormularStep(schrittId, parsed.cm, val);
+          return;
+        }
+        sperrenFreitext();
+        self.answerFormularStep(schrittId, val, val);
+      };
+      sendBtn.addEventListener('click', submit);
+      input.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') { e.preventDefault(); submit(); }
+      });
+      freiWrap.appendChild(input);
+      freiWrap.appendChild(sendBtn);
+      wrap.appendChild(freiWrap);
+
+      var skipBtn = document.createElement('button');
+      skipBtn.className = 'intake-skip-btn';
+      skipBtn.type = 'button';
+      skipBtn.textContent = FORMULAR_CHAT.texte.weiss_nicht || '';
+      skipBtn.addEventListener('click', function() {
+        if (beantwortet) return;
+        sperrenFreitext();
+        self.answerFormularStep(schrittId, 'unbekannt', skipBtn.textContent);
+      });
+      wrap.appendChild(skipBtn);
+
+      return wrap;
+    }
+
+    beendeFormular(mitDank) {
+      var formular = this._formular;
+      if (!formular || formular.beendet) return;
+      if (!formularAktiv(formular)) {
+        this.formularZuSpaet(formular);
+        return;
+      }
+      this.trackEvent(mitDank ? 'formular_chat_done' : 'formular_chat_declined', { value: 'formular' });
+      this.trackEvent('step_reached', { step: mitDank ? 'f_done' : 'f_declined', value: 'formular' });
+      var text = mitDank ? FORMULAR_CHAT.texte.formular_danke_ende : FORMULAR_CHAT.texte.formular_nein_danke;
+      if (text) this.addMessage(text, 'bot');
+      // Senden, solange der Formular-Chat noch aktiv ist: sendIntakeStep hängt die
+      // submission_id nur dann an. Nein heißt 'abgelehnt' (nur Ablehnung festhalten,
+      // kein Vorziehen), Ende des Fragebaums heißt 'fertig' (Abschluss zieht vor).
+      this.sendIntakeStep(mitDank ? 'fertig' : 'abgelehnt', {});
+      formular.beendet = true;
+    }
+
+    // Antwort von /webhook/intake auf einen Formular-Schritt: 'zu_spaet' heißt, die
+    // Anfrage ist schon weitergegeben (Versand begonnen). Nur der Formular-Chat, zu dem
+    // der Schritt gesendet wurde, wird beendet, und nur, solange er noch läuft.
+    formularIntakeAntwort(formular, antwort) {
+      if (!formular || formular !== this._formular || formular.beendet) return;
+      if (antwort && antwort.formular === 'zu_spaet') this.formularZuSpaet(formular);
+    }
+
+    formularZuSpaet(formular) {
+      if (!formular || formular.beendet) return;
+      formular.beendet = true;
+      this.trackEvent('formular_chat_too_late', { value: 'formular' });
+      var text = FORMULAR_CHAT.texte.formular_zu_spaet;
+      if (text) this.addMessage(text, 'bot');
     }
 
     apiOpen() {
@@ -2088,17 +3044,21 @@
       this.$inputArea.classList.remove('hidden');
       if (this.$bookingCta) this.$bookingCta.classList.remove('hidden');
 
-      // Send welcome message if no messages yet
+      // Send welcome message if no messages yet. Im aktiven Formular-Chat (Task 9)
+      // liefert begruessungFuer() null: keine Begrüßung, keine Start-Chips - der
+      // Sofort-Satz kommt stattdessen aus apiFormularStart().
       if (this.messages.length === 0) {
-        if (isUdPage(location.pathname)) {
-          this.addMessage(UD_WELCOME_MSG, 'bot');
+        var formularModus = (this._formular && formularAktiv(this._formular)) ? 'formular' : null;
+        var greeting = begruessungFuer(formularModus, location.pathname);
+        if (greeting === UD_WELCOME_MSG) {
+          this.addMessage(greeting, 'bot');
           this.renderSuggestedActions([
             'Lamellendach',
             'Glasdach',
             'Pergolamarkise'
           ], 'quick_reply');
-        } else {
-          this.addMessage(WELCOME_MSG, 'bot');
+        } else if (greeting) {
+          this.addMessage(greeting, 'bot');
           this.renderStartChips();
         }
       }
@@ -2198,8 +3158,9 @@
 
       // Daumen nur unter freien KI-Antworten, nicht unter Aufnahme-Formularfragen
       // (iPhone-E2E 29.10.2026: Bewertung einer Pflichtfrage ergibt keinen Sinn).
+      // Formular-Fragen und der "weitere Angaben"-Knopf (Task 9) ebenso wenig.
       var feedbackHTML = '';
-      if (msg.role === 'bot' && !(msg.extras && msg.extras.intakeStep)) {
+      if (msg.role === 'bot' && !(msg.extras && (msg.extras.intakeStep || msg.extras.formularStep || msg.extras.formularWeitere))) {
         feedbackHTML = '<div class="message-feedback" data-message-id="' + msg.id + '">' +
           '<button class="feedback-btn" data-rating="up" aria-label="Hilfreich">' + ICON_THUMB_UP + '</button>' +
           '<button class="feedback-btn" data-rating="down" aria-label="Nicht hilfreich">' + ICON_THUMB_DOWN + '</button>' +
@@ -2216,6 +3177,12 @@
       }
       if (msg.extras && msg.extras.intakeStep) {
         div.appendChild(this.createIntakeCard(msg.extras.intakeStep));
+      }
+      if (msg.extras && msg.extras.formularStep) {
+        div.appendChild(this.createFormularCard(msg.extras.formularStep));
+      }
+      if (msg.extras && msg.extras.formularWeitere) {
+        div.appendChild(this.createFormularWeitereCard());
       }
       if (msg.extras && msg.extras.showContact) {
         this.showCallbackBar(!!msg.extras.showTermin);
@@ -2633,20 +3600,36 @@
        der Spalten, validate_intake_code). ───────────────────────────────────── */
     sendIntakeStep(schritt, werte) {
       if (!this.sessionId) return;
+      // Solange ein Formular-Chat aktiv ist (formularAktiv: nicht beendet, Deckel nicht
+      // überschritten, Task 9), trägt jede Intake-Anfrage seine submission_id und
+      // variant 'formular'; sonst bleibt der Body unverändert wie heute.
+      var formular = (this._formular && formularAktiv(this._formular)) ? this._formular : null;
       var body = {
         session_id: this.sessionId,
-        variant: this.variant || null,
+        variant: formular ? 'formular' : (this.variant || null),
         schritt: schritt,
         werte: werte || {}
       };
-      fetch(this.apiUrl + '/webhook/intake', {
+      if (formular) {
+        body.formular_submission_id = formular.submissionId;
+      }
+      var anfrage = fetch(this.apiUrl + '/webhook/intake', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json; charset=utf-8',
           'X-Widget-Token': this.token
         },
         body: JSON.stringify(body)
-      }).catch(function(err) { console.warn('Intake send failed:', err); });
+      });
+      if (formular) {
+        var self = this;
+        anfrage = anfrage.then(function(resp) {
+          return resp.json().catch(function() { return null; });
+        }).then(function(antwort) {
+          self.formularIntakeAntwort(formular, antwort);
+        });
+      }
+      anfrage.catch(function(err) { console.warn('Intake send failed:', err); });
     }
 
     maybeShowZwischenzahl() {
@@ -3519,7 +4502,12 @@
         mail_offer_click: 'mail_offer_click',
         form_link_click: 'form_link_click',
         kaufberater_opened: 'kaufberater_click',
-        call_click: 'call_click'
+        call_click: 'call_click',
+        // Formular-Chat (Task 9, Namen aus Plan 2026-11-24 Task 6, Track-Allowlist)
+        formular_chat_opened: 'formular_chat_opened',
+        formular_chat_declined: 'formular_chat_declined',
+        formular_chat_done: 'formular_chat_done',
+        formular_chat_too_late: 'formular_chat_too_late'
       };
       var event = EVENT_MAP[eventType];
       if (!event) return;
@@ -3611,6 +4599,15 @@
         }
       };
     }
+
+    // Formular-Chat (Fast-Answer Task 9): immer setzen, auch wenn window.RolloMaxChat
+    // schon existiert (z. B. aus einem früheren Script-Load). kaufberaterStart liegt
+    // hinter dem Prototyp-Schnitt und wird hier bewusst nicht ergänzt.
+    window.RolloMaxChat.formularStart = function(ctx) {
+      var inst = _instances.bubble || _instances.inline;
+      if (!inst) return Promise.resolve('kein_widget');
+      return inst.apiFormularStart(ctx);
+    };
 
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', initWidget);
