@@ -1380,7 +1380,7 @@
      sonst weicht `check` ab. */
   const TEXTE_V2 = {
   "status": "ccc",
-  "hinweis": "CCC-Lauf 29.10.2026 (output/rollomax-chat-plan2-2026-10-29/ccc-texte-chatfenster.md); Wortlaut von Raphael mit der SICHT freigegeben (Register P261029-e2a6, 31.10.2026), Hauptchat seitdem live (chat_v2=on, Beleg LAUNCH-LOG output/rollomax-chat-plan2-2026-10-29/launch-2026-10-31/LAUNCH-LOG.md). Schlüssel und Optionswerte (wert) sind fest. RV1-Vorschau 16.11.2026: aufnahme_start, aufnahme_masse, aufnahme_masse_ueberdachung, aufnahme_kontaktfrage (neu, aufnahme_danke bleibt wortgleich mit der UD-Wahlfrage), termin_knopf und Produkt-Knöpfe aus CCC-Lauf output/rollomax-cro-2026-11-16/vorschau/ccc-antwort-rv1.md, noch nicht freigegeben.",
+  "hinweis": "CCC-Lauf 29.10.2026 (output/rollomax-chat-plan2-2026-10-29/ccc-texte-chatfenster.md); Freigabe durch Raphael mit der SICHT. Schlüssel und Optionswerte (wert) sind fest. RV1-Vorschau 16.11.2026: aufnahme_start, aufnahme_masse, aufnahme_masse_ueberdachung, aufnahme_kontaktfrage (neu, aufnahme_danke bleibt wortgleich mit der UD-Wahlfrage), termin_knopf und Produkt-Knöpfe aus CCC-Lauf output/rollomax-cro-2026-11-16/vorschau/ccc-antwort-rv1.md, noch nicht freigegeben.",
   "begruessung": "Ihren Richtpreis erfahren Sie hier ohne Anmeldung oder Kontaktdaten. RolloMax ist ein Wiener Familienbetrieb mit eigenen Monteuren und Schauraum.",
   "hinweiszeile": "Antworten kommen automatisch per KI. Preise sind Richtwerte. Das RolloMax-Team prüft jede Anfrage. Datenschutz",
   "start_knoepfe": [
@@ -3660,8 +3660,11 @@
        Aufnahme erreichbar, zieht als Textlink mit in das Formular um statt
        als eigener Knopf in der Kontakt-Reihe (Sammel-Release 08.12.2026). ─ */
     showCallbackBar(withTermin) {
+      // Flag auch setzen, wenn die Leiste schon sichtbar ist (z. B. frühere Antwort mit
+      // showContact, danach finishIntake mit showTermin): sonst verliert der spätere,
+      // termin-berechtigte Aufruf die Information am Return unten (Fund 08.12.2026).
+      if (withTermin) this._callbackBarWithTermin = true;
       if (!this.$callbackBar || this._callbackBarState) return;
-      this._callbackBarWithTermin = !!withTermin;
       this._callbackBarState = 'button';
       this.renderCallbackBarButton();
       this.$callbackBar.classList.remove('hidden');
