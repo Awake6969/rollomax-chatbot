@@ -69,49 +69,54 @@
       --bot-text: #1F1F1F;
     }
 
-    /* Booking CTA (inline only) */
+    /* Booking CTA (inline only). Schmale Leiste statt Karte: die vorherige
+       dreizeilige Karte (Titel+Subtext+volle Breite Knopf, ~187px hoch) nahm im
+       680px-Hoehenbudget des Inline-Chats so viel Platz, dass messages-area auf
+       Handy (390px) auf rund 100px schrumpfte und die letzte Antwort nur noch am
+       unteren Rand sichtbar war (Sammel-SICHT 08.12.2026, Befund rote Karte). ── */
     .booking-cta { display: none; }
     :host([data-mode="inline"]) .booking-cta {
-      display: block;
-      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
       background: linear-gradient(135deg, #e41915, #b8120d);
       color: #fff;
-      text-align: center;
     }
     :host([data-mode="inline"]) .booking-cta.hidden { display: none; }
     .booking-cta-title {
       font-family: var(--font-heading);
-      font-size: 17px;
+      font-size: 14px;
       font-weight: 700;
-    }
-    .booking-cta-sub {
-      font-size: 13px;
-      opacity: 0.92;
-      margin: 5px 0 13px;
+      line-height: 1.25;
+      min-width: 0;
+      flex: 1;
     }
     .booking-cta-btn {
-      width: 100%;
-      padding: 14px;
+      flex-shrink: 0;
+      padding: 9px 14px;
       border: none;
-      border-radius: 13px;
+      border-radius: 11px;
       background: #fff;
       color: #e41915;
       font-family: var(--font-body);
       font-weight: 700;
-      font-size: 15px;
+      font-size: 13px;
       cursor: pointer;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.18);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.18);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
+      white-space: nowrap;
       transition: transform 150ms ease, box-shadow 150ms ease;
     }
     .booking-cta-btn:hover {
       transform: translateY(-1px);
-      box-shadow: 0 8px 20px rgba(0,0,0,0.22);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.22);
     }
-    .booking-cta-btn svg { width: 18px; height: 18px; }
+    .booking-cta-btn svg { width: 16px; height: 16px; }
 
     *, *::before, *::after { box-sizing: border-box; }
 
@@ -895,8 +900,12 @@
     .input-area {
       display: flex;
       align-items: flex-end;
-      padding: 12px 16px;
-      gap: 8px;
+      /* 14px/6px statt 16px/8px: bei 310px schmalem Inline-Chat (Handy 390) blieben der
+         Kamera- und Senden-Knopf bei 44px Daumenflaeche sonst zu wenig Breite fuer das Feld,
+         der Placeholder "Nachricht eingeben..." (~154-156px bei 16px DM Sans, Chromium und
+         WebKit) brach um und wurde abgeschnitten (Sammel-SICHT 08.12.2026). */
+      padding: 12px 14px;
+      gap: 6px;
       border-top: 1px solid #E5E5E5;
       flex-shrink: 0;
       background: #fff;
@@ -906,7 +915,7 @@
       resize: none;
       border: 1.5px solid #DDD;
       border-radius: 12px;
-      padding: 10px 14px;
+      padding: 10px 6px;
       font-size: 16px;
       font-family: var(--font);
       line-height: 1.5;
@@ -2795,9 +2804,8 @@
 
     chatBodyHTML() {
       return '<div class="booking-cta hidden" id="booking-cta">' +
-          '<div class="booking-cta-title">Direkt Termin sichern</div>' +
-          '<div class="booking-cta-sub">Freie Termine diese Woche, kostenloser Kostenvoranschlag</div>' +
-          '<button class="booking-cta-btn" id="booking-cta-btn" type="button">' + ICON_CALENDAR + ' Termin in 30 Sekunden buchen</button>' +
+          '<span class="booking-cta-title">Direkt Termin sichern</span>' +
+          '<button class="booking-cta-btn" id="booking-cta-btn" type="button">' + ICON_CALENDAR + ' Termin buchen</button>' +
         '</div>' +
         '<div class="messages-area hidden" id="messages-area"></div>' +
         '<div class="suggested-actions hidden" id="suggested-actions"></div>' +
