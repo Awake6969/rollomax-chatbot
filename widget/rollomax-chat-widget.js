@@ -306,8 +306,10 @@
       z-index: 9999;
       width: 400px;
       max-width: calc(100vw - 32px);
-      height: 600px;
-      max-height: 80vh;
+      /* MGOS-20261120-03: bei 600px blieben mit zwei Themen-Knöpfen rund 270px für die Antwort,
+         Schlussfrage und Rückruf-Knöpfe lagen fast immer außerhalb des Blickfelds. */
+      height: 680px;
+      max-height: calc(100vh - 120px);
       border-radius: var(--radius);
       background: var(--chat-bg);
       box-shadow: 0 8px 32px rgba(0,0,0,0.15);
@@ -723,6 +725,8 @@
     /* ── Messages area ─────────────────────────────────────────────── */
     .messages-area {
       flex: 1;
+      /* MGOS-20261120-03: ohne min-height 0 schrumpft der Bereich im Flex-Fenster nicht, Themen-
+         Knöpfe verdeckten am Desktop das Ende der letzten Antwort samt Schlussfrage. */
       min-height: 0;
       overflow-y: auto;
       padding: 16px;
@@ -943,6 +947,27 @@
       flex-shrink: 0;
       animation: fadeIn 300ms ease-out;
     }
+    /* MGOS-20261120-03: Antwort-Knöpfe (nicht die Startknöpfe, die bleiben umbrechend) in einer wischbaren Zeile, spart
+       am Handy und Desktop eine ganze Knopfzeile Höhe für die Antwort. */
+    /* Nur bis 640px: am Desktop ist die Scrollleiste ausgeblendet und mit der Maus nicht wischbar,
+       dort reicht das höhere Fenster und die Knöpfe brechen wie bisher um. */
+    @media (max-width: 640px) {
+      .suggested-actions:has(> .suggested-btn) {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+      }
+      .suggested-actions:has(> .suggested-btn)::-webkit-scrollbar { display: none; }
+      .suggested-actions:has(> .suggested-btn) .suggested-btn { flex-shrink: 0; white-space: nowrap; }
+      /* ROLLOMAX-KNOPFREIHE-20261123: wischbare Zeile läuft rechts weich aus statt hart abgeschnitten. */
+      .suggested-actions.mehr-rechts:has(> .suggested-btn) {
+        -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+        mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+      }
+    }
+    /* ROLLOMAX-KNOPFREIHE-20261123: Ausblend-Streifen der .messages-area setzt updateScrollFade() inline
+       (nur ein unten angeschnittener Knopf in Ruhelage, siehe knopfStreifenUnten). */
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
@@ -1017,9 +1042,12 @@
       padding: 0 4px;
     }
     .feedback-btn {
-      width: 28px;
-      height: 28px;
-      min-width: 28px;
+      /* MGOS-20261120-03: Tippfläche 44px (Widget-Regel), Symbol bleibt klein, negativer Rand
+         hält die Zeile so kompakt wie vorher. */
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      margin: -8px 0;
       border: none;
       background: transparent;
       color: #999;
@@ -1351,8 +1379,8 @@
      tools/rollomax_widget_texte_sync.py. Nicht händisch bearbeiten,
      sonst weicht `check` ab. */
   const TEXTE_V2 = {
-  "status": "freigegeben",
-  "hinweis": "CCC-Lauf 29.10.2026 (output/rollomax-chat-plan2-2026-10-29/ccc-texte-chatfenster.md); Wortlaut von Raphael mit der SICHT freigegeben (Register P261029-e2a6, 31.10.2026), Hauptchat seitdem live (chat_v2=on, Beleg LAUNCH-LOG output/rollomax-chat-plan2-2026-10-29/launch-2026-10-31/LAUNCH-LOG.md). Schlüssel und Optionswerte (wert) sind fest.",
+  "status": "ccc",
+  "hinweis": "CCC-Lauf 29.10.2026 (output/rollomax-chat-plan2-2026-10-29/ccc-texte-chatfenster.md); Wortlaut von Raphael mit der SICHT freigegeben (Register P261029-e2a6, 31.10.2026), Hauptchat seitdem live (chat_v2=on, Beleg LAUNCH-LOG output/rollomax-chat-plan2-2026-10-29/launch-2026-10-31/LAUNCH-LOG.md). Schlüssel und Optionswerte (wert) sind fest. RV1-Vorschau 16.11.2026: aufnahme_start, aufnahme_masse, aufnahme_masse_ueberdachung, aufnahme_kontaktfrage (neu, aufnahme_danke bleibt wortgleich mit der UD-Wahlfrage), termin_knopf und Produkt-Knöpfe aus CCC-Lauf output/rollomax-cro-2026-11-16/vorschau/ccc-antwort-rv1.md, noch nicht freigegeben.",
   "begruessung": "Ihren Richtpreis erfahren Sie hier ohne Anmeldung oder Kontaktdaten. RolloMax ist ein Wiener Familienbetrieb mit eigenen Monteuren und Schauraum.",
   "hinweiszeile": "Antworten kommen automatisch per KI. Preise sind Richtwerte. Das RolloMax-Team prüft jede Anfrage. Datenschutz",
   "start_knoepfe": [
@@ -1367,9 +1395,11 @@
   "mail_knopf": "Preisrahmen per Mail",
   "mail_frage": "Das RolloMax-Team schickt Ihnen einen kostenlosen Preisrahmen und, wo möglich, den Förderbetrag per Mail. Dafür brauchen wir nur Ihren Namen und Ihre E-Mail-Adresse.",
   "mail_danke": "Danke, {vorname}! Ihre Anfragenummer lautet {lead_code}. Das RolloMax-Team schickt Ihnen innerhalb von 1 bis 2 Werktagen den Preisrahmen und gegebenenfalls Informationen zur Förderung.",
-  "aufnahme_start": "Mit ein paar kurzen Angaben zu Ihren Fenstern lässt sich der Preis besser eingrenzen. Ungefähre Angaben reichen.",
+  "termin_knopf": "Termin im Schauraum",
+  "aufnahme_start": "Hier bekommen Sie eine erste Preiseinschätzung für Ihr Vorhaben. Ungefähre Angaben reichen völlig aus.",
   "aufnahme_produkt": "Worum geht es bei Ihrem Vorhaben?",
-  "aufnahme_masse": "Wie viele Fenster sind es und wie groß sind sie ungefähr?",
+  "aufnahme_masse": "Wie viele Fenster sind es und wie groß sind sie ungefähr (Breite × Höhe)? Eine Schätzung reicht völlig.",
+  "aufnahme_masse_ueberdachung": "Wie groß soll die Fläche ungefähr werden (Breite × Tiefe)? An der Hauswand oder freistehend? Schätzen reicht.",
   "messhilfe": "Messen Sie die Breite und Höhe der Fensteröffnung in Zentimetern. Ungefähr reicht völlig, zum Beispiel 120 cm breit und 140 cm hoch. Vor dem Auftrag werden die Maße genau geprüft.",
   "aufnahme_einbauart": "Gibt es einen Rollladenkasten und wo sitzt er? Das beeinflusst den Preis besonders stark.",
   "aufnahme_stockwerk": "In welchem Stockwerk liegen die Fenster? Das ist für die Montage wichtig.",
@@ -1380,6 +1410,7 @@
   "aufnahme_zeitwunsch": "Wann möchten Sie den Sonnenschutz ungefähr haben?",
   "aufnahme_fotos": "Zwei Fotos helfen, Rückfragen zu sparen: eines vom Fenster innen und eines von der Fassade außen. Die Fotos sind freiwillig.",
   "aufnahme_danke": "Danke für Ihre Angaben! Möchten Sie lieber einen Rückruf oder einen kostenlosen Preisrahmen per Mail? Sie entscheiden.",
+  "aufnahme_kontaktfrage": "Danke für Ihre Angaben! Wie möchten Sie den Preisrahmen von unserem Team erhalten: per Mail, per Rückruf oder bei einem Termin im Schauraum?",
   "foto_danke": "Danke für das Foto! Das RolloMax-Team sieht es sich gemeinsam mit Ihrer Anfrage an.",
   "foto_fehler": "Das Foto konnte nicht hochgeladen werden. Bitte versuchen Sie es mit JPG oder PNG unter 8 MB.",
   "foto_aus": "Fotos können gerade nicht hochgeladen werden. Beschreiben Sie die Situation kurz im Chat oder rufen Sie uns an: +43 1 212 2446.",
@@ -1387,6 +1418,14 @@
   "teaser_handy": "Was kostet Sonnenschutz für Ihre Fenster?",
   "optionen": {
     "produkt": [
+      {
+        "wert": "ueberdachung",
+        "text": "Überdachung"
+      },
+      {
+        "wert": "markise",
+        "text": "Markise"
+      },
       {
         "wert": "rollladen",
         "text": "Rollläden"
@@ -1396,12 +1435,8 @@
         "text": "Raffstoren"
       },
       {
-        "wert": "insektenschutz",
-        "text": "Insektenschutz"
-      },
-      {
-        "wert": "markise",
-        "text": "Markise"
+        "wert": "innen",
+        "text": "Innenbeschattung"
       },
       {
         "wert": "anderes",
@@ -1517,13 +1552,15 @@
       }
     ]
   },
-  "aufnahme_zwischenzahl": "Für {produkt} liegt der erste Richtwert bei {richtwert}. Mit zwei oder drei weiteren Angaben können wir den Preis besser eingrenzen.",
+  "aufnahme_zwischenzahl": "Für {produkt} liegt der erste Richtwert bei {richtwert}. Mit Ihrer Postleitzahl können wir die Anfrage für den persönlichen Preisrahmen vorbereiten.",
   "richtwerte": {
     "rollladen": "ab ca. 400 EUR pro Fenster",
     "raffstore": "ab ca. 600 EUR pro Fenster",
     "markise": "1.500 bis 5.000 EUR je nach Größe",
     "insektenschutz": null,
-    "anderes": null
+    "anderes": null,
+    "ueberdachung": null,
+    "innen": null
   }
 };
   /* TEXTE_V2_END */
@@ -1541,12 +1578,15 @@
   var _widgetChannel = channelFromScriptUrl(_currentScript && _currentScript.src);
 
   /* ── Abfrage-Variante je Sitzung, je ein Drittel ─────────────────────── */
-  var INTAKE_VARIANTS = ['keine', 'kurz', 'voll'];
+  /* RV1 16.11.2026: Variante 'voll' (10 Fragen vor dem Kontakt) entfällt, höchstens 4 Fragen
+     bis zum Kontakt (output/rollomax-cro-2026-11-16/BERICHT.md, Entwurf 4.1). 'keine' (Gespräch
+     ohne Abfrage) und 'kurz' je zur Hälfte; ein altes 'voll' in sessionStorage wird neu gezogen. */
+  var INTAKE_VARIANTS = ['keine', 'kurz'];
   function pickVariant(randomFn) {
     var rnd = typeof randomFn === 'function' ? randomFn() : Math.random();
-    var idx = Math.floor(rnd * 3);
+    var idx = Math.floor(rnd * INTAKE_VARIANTS.length);
     if (idx < 0) idx = 0;
-    if (idx > 2) idx = 2;
+    if (idx > INTAKE_VARIANTS.length - 1) idx = INTAKE_VARIANTS.length - 1;
     return INTAKE_VARIANTS[idx];
   }
 
@@ -1577,19 +1617,19 @@
   /* ── Reihenfolge der Aufnahme-Fragen je Variante (Bass-Antwort Block 4) ─
      skipProdukt (F3a): Produkt ist aus dem Startknopf schon klar, Frage entfällt. */
   function buildIntakeSteps(variant, skipProdukt) {
-    var kurz = ['produkt', 'einbauart', 'masse', 'plz'];
-    var vollExtra = ['stockwerk', 'fassade', 'antrieb', 'fotos', 'eigentum', 'zeitwunsch'];
-    var steps;
-    if (variant === 'voll') {
-      var idx = kurz.indexOf('masse');
-      steps = kurz.slice(0, idx + 1).concat(vollExtra, kurz.slice(idx + 1));
-    } else {
-      steps = kurz.slice();
-    }
+    // RV1 16.11.2026 (Entwurf 4.1 A): 1 Worum geht es, 2 Wie groß, 3 Wo; die Kontaktfrage
+    // (aufnahme_danke mit Mail, Rückruf, Schauraum-Termin) ist Frage 4. Einbauart, Stockwerk,
+    // Fassade, Antrieb, Fotos, Eigentum und Zeitwunsch fragt das Team beim Preisrahmen nach.
+    var steps = ['produkt', 'masse', 'plz'];
     if (skipProdukt) {
       steps = steps.filter(function(s) { return s !== 'produkt'; });
     }
     return steps;
+  }
+
+  /* RV1: Produkte mit Fläche statt Fensteranzahl (Frage 2 fragt Breite × Tiefe). */
+  function istFlaechenProdukt(wert) {
+    return wert === 'ueberdachung' || wert === 'markise';
   }
 
   /* ── Startknopf -> Produkt (F3a): matcht den Knopftext gegen optionen.produkt,
@@ -1912,6 +1952,31 @@
         self.deleteSession();
       });
 
+      // ROLLOMAX-KNOPFREIHE-20261123: Ausblend-Streifen endet, sobald der Nutzer selbst scrollt.
+      ['wheel', 'touchmove', 'keydown'].forEach(function(ev) {
+        self.$messagesArea.addEventListener(ev, function() {
+          if (self._ruheUnten) { self._ruheUnten = 0; self.updateScrollFade(); }
+        }, { passive: true });
+      });
+      // Jede andere Bewegung (Scrollbalken ziehen, Programm-Scroll) beendet ihn ebenfalls.
+      this.$messagesArea.addEventListener('scroll', function() {
+        if (self._ruheUnten && Math.abs(self.$messagesArea.scrollTop - (self._ruhePos || 0)) > 3) {
+          self._ruheUnten = 0;
+          self.updateScrollFade();
+        }
+      }, { passive: true });
+      // Tipp in den ausgeblendeten Streifen löst keinen unsichtbaren Knopf aus, sondern zeigt ihn.
+      this.$messagesArea.addEventListener('click', function(e) {
+        if (!self._ruheUnten) return;
+        var r = self.$messagesArea.getBoundingClientRect();
+        if (e.clientY >= r.bottom - self._ruheUnten) {
+          e.preventDefault();
+          e.stopPropagation();
+          self.scrollToBottom();
+        }
+      }, true);
+      this.$suggestedActions.addEventListener('scroll', function() { self.updateScrollFade(); }, { passive: true });
+
       // Feedback buttons (delegated)
       this.$messagesArea.addEventListener('click', function(e) {
         var btn = e.target.closest('.feedback-btn');
@@ -2153,7 +2218,7 @@
         div.appendChild(this.createIntakeCard(msg.extras.intakeStep));
       }
       if (msg.extras && msg.extras.showContact) {
-        this.showCallbackBar();
+        this.showCallbackBar(!!msg.extras.showTermin);
       }
 
       this.appendMessageElement(div);
@@ -2212,6 +2277,8 @@
         } else {
           area.scrollTop = area.scrollHeight;
         }
+        self._ruheUnten = 0;
+        if (self.updateScrollFade) self.updateScrollFade();
       });
     }
 
@@ -2227,7 +2294,60 @@
         }
         var bottom = area.scrollHeight - area.clientHeight;
         var start = el.getBoundingClientRect().top - area.getBoundingClientRect().top + area.scrollTop - 12;
-        area.scrollTop = Math.max(0, Math.min(bottom, start));
+        var ziel = Math.max(0, Math.min(bottom, start));
+        // Methoden optional aufrufen: der Node-Test-Harness lädt nur ausgewählte Methoden.
+        if (self.knopfStreifenUnten) {
+          // Ruhelage ohne Smooth-Animation setzen: der Scroll-Wächter unten vergleicht mit ihr.
+          var altVerhalten = area.style.scrollBehavior;
+          area.style.scrollBehavior = 'auto';
+          area.scrollTop = ziel;
+          self._ruhePos = area.scrollTop;
+          area.style.scrollBehavior = altVerhalten;
+          self._ruheUnten = self.knopfStreifenUnten(self._ruhePos);
+        } else {
+          area.scrollTop = ziel;
+        }
+        if (self.updateScrollFade) self.updateScrollFade();
+      });
+    }
+
+    /* ROLLOMAX-KNOPFREIHE-20261123: Steht eine lange Antwort am Anfang (Regel 29.10.), schnitt der
+       untere Rand am Handy die Rückruf-Knöpfe an: nur die oberen 12-17px sichtbar, leere rote
+       Umrisse ohne Text. Die Ruhelage bleibt am Antwortanfang; ist ein Knopf unten angeschnitten,
+       wird genau dieser Streifen ausgeblendet (weiß, kein Verlauf über Text), bis der Nutzer
+       scrollt. Rückgabe: Höhe des Streifens in px, 0 wenn nichts angeschnitten ist. */
+    knopfStreifenUnten(pos) {
+      var area = this.$messagesArea;
+      var ar = area.getBoundingClientRect();
+      var h = area.clientHeight;
+      var basis = area.scrollTop;
+      var unten = pos + h;
+      var streifen = 0;
+      Array.prototype.forEach.call(area.querySelectorAll('button, a'), function(b) {
+        var r = b.getBoundingClientRect();
+        if (r.height <= 0 || r.width <= 0) return;
+        var top = r.top - ar.top + basis, bot = r.bottom - ar.top + basis;
+        if (top < unten - 0.5 && bot > unten + 0.5) streifen = Math.max(streifen, unten - top + 2);
+      });
+      return streifen > 0 && streifen < h / 3 ? Math.ceil(streifen) : 0;
+    }
+
+    /* Ausblend-Streifen unten (nur in Ruhelage) und weicher Auslauf der wischbaren Knopfzeile. */
+    updateScrollFade() {
+      var area = this.$messagesArea;
+      if (!area) return;
+      var self = this;
+      requestAnimationFrame(function() {
+        var unten = self._ruheUnten > 0 ? self._ruheUnten : 0;
+        var maske = unten ? 'linear-gradient(to bottom, #000 calc(100% - ' + unten + 'px), transparent calc(100% - ' + unten + 'px))' : '';
+        area.style.webkitMaskImage = maske;
+        area.style.maskImage = maske;
+        area.setAttribute('data-ruhe-unten', String(unten));
+        var sa = self.$suggestedActions;
+        if (sa) {
+          var rechts = sa.scrollWidth - sa.clientWidth - sa.scrollLeft > 2;
+          sa.classList.toggle('mehr-rechts', rechts);
+        }
       });
     }
 
@@ -2291,6 +2411,8 @@
         self.$suggestedActions.appendChild(btn);
       });
       this.$suggestedActions.classList.remove('hidden');
+      this.$suggestedActions.scrollLeft = 0;
+      this.updateScrollFade();
     }
 
     /* ── Startknöpfe (Chips, Texte aus TEXTE_V2) ─────────────────────── */
@@ -2346,6 +2468,9 @@
       var step = intake.steps[intake.index];
       this.trackEvent('step_reached', { step: step, value: this.variant });
       var questionText = TEXTE_V2['aufnahme_' + step] || '';
+      if (step === 'masse' && istFlaechenProdukt(intake.data.produkt) && TEXTE_V2.aufnahme_masse_ueberdachung) {
+        questionText = TEXTE_V2.aufnahme_masse_ueberdachung;
+      }
       this.addMessage(questionText, 'bot', { intakeStep: step });
     }
 
@@ -2437,7 +2562,9 @@
       freiWrap.className = 'intake-freitext';
       var input = document.createElement('input');
       input.type = 'text';
-      input.placeholder = step === 'plz' ? 'z. B. 1190' : 'z. B. 3 Stück, ca. 120 x 140 cm';
+      input.placeholder = step === 'plz' ? 'z. B. 1190'
+        : (intake && intake.data && (intake.data.produkt === 'ueberdachung' || intake.data.produkt === 'markise')) ? 'z. B. 6 × 3,5 m'
+        : 'z. B. 3 Stück, ca. 120 x 140 cm';
       var sendBtn = document.createElement('button');
       sendBtn.className = 'intake-freitext-btn';
       sendBtn.type = 'button';
@@ -2536,7 +2663,7 @@
     }
 
     finishIntake() {
-      this.addMessage(TEXTE_V2.aufnahme_danke, 'bot', { showContact: true });
+      this.addMessage(TEXTE_V2.aufnahme_kontaktfrage || TEXTE_V2.aufnahme_danke, 'bot', { showContact: true, showTermin: true });
       this._intake = null;
     }
 
@@ -2545,9 +2672,13 @@
        frühere Kontakt-Reihe je Antwort; "Anfrage stellen" und "Preisrahmen
        per Mail" bleiben als Textlinks im geöffneten Formular erhalten. Der
        Telefonlink bleibt erhalten (Raphael 08.12.2026 Sammel-Release), zieht
-       aus der entfernten Kontakt-Reihe mit in den Knopf-Zustand um. ──── */
-    showCallbackBar() {
+       aus der entfernten Kontakt-Reihe mit in den Knopf-Zustand um. RV1
+       16.11.2026 (Entwurf 4.1 A, Frage 4): Schauraum-Termin bleibt nach der
+       Aufnahme erreichbar, zieht als Textlink mit in das Formular um statt
+       als eigener Knopf in der Kontakt-Reihe (Sammel-Release 08.12.2026). ─ */
+    showCallbackBar(withTermin) {
       if (!this.$callbackBar || this._callbackBarState) return;
+      this._callbackBarWithTermin = !!withTermin;
       this._callbackBarState = 'button';
       this.renderCallbackBarButton();
       this.$callbackBar.classList.remove('hidden');
@@ -2621,6 +2752,20 @@
           self.renderCallbackBarForm('mail_angebot');
         });
         links.appendChild(mailLink);
+
+        // RV1 16.11.2026 (Entwurf 4.1 A, Frage 4): Schauraum-Termin bleibt nach der
+        // Aufnahme erreichbar, nur im primären Rückruf-Formular, nicht bei Mail-Angebot.
+        if (this._callbackBarWithTermin && TEXTE_V2.termin_knopf) {
+          var terminLink = document.createElement('button');
+          terminLink.type = 'button';
+          terminLink.className = 'callback-bar-link';
+          terminLink.textContent = TEXTE_V2.termin_knopf;
+          terminLink.addEventListener('click', function() {
+            self.trackEvent('booking_click', { source: 'aufnahme' });
+            self.openBookingModal();
+          });
+          links.appendChild(terminLink);
+        }
 
         this.$callbackBar.appendChild(links);
       }
