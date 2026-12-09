@@ -8,6 +8,14 @@
 
   /* ── Instance registry for external API ────────────────────────────── */
   var _instances = { inline: null, bubble: null };
+  // Schwebender Chat-Knopf und Teaser bieten denselben Chat ein zweites Mal an,
+  // solange das Inline-Panel sichtbar ist; dann ausblenden (außer der Bubble-Chat ist offen).
+  var _inlineVisible = false;
+  function _syncBubbleVisibility() {
+    var b = _instances.bubble;
+    if (!b) return;
+    b.style.display = (_inlineVisible && !b.isOpen) ? 'none' : '';
+  }
 
   /* ── CSS (all styles live inside Shadow DOM) ───────────────────────── */
   const FONT_FACE_CSS = `
@@ -2695,6 +2703,9 @@
 
       if (this.mode === 'inline') {
         this.showChat();
+        this.bindInlineVisibility();
+      } else {
+        _syncBubbleVisibility();
       }
 
       this.initProactiveMessages();
@@ -2729,6 +2740,16 @@
     }
 
     /* ── Eingabefeld über der Tastatur sichtbar halten (iPhone, Review Focus) ── */
+    bindInlineVisibility() {
+      if (typeof IntersectionObserver === 'undefined') return;
+      var self = this;
+      var io = new IntersectionObserver(function(entries) {
+        _inlineVisible = entries.some(function(e) { return e.isIntersecting; });
+        _syncBubbleVisibility();
+      }, { threshold: 0.15 });
+      io.observe(self);
+    }
+
     bindViewportKeyboardFix() {
       var self = this;
       if (this.mode !== 'bubble' || typeof window === 'undefined' || !window.visualViewport) return;
@@ -3017,6 +3038,7 @@
     /* ── Toggle / Open / Close chat ─────────────────────────────────── */
     closeChat() {
       this.isOpen = false;
+      if (this.mode !== 'inline') _syncBubbleVisibility();
       this.$chatWindow.classList.remove('is-open');
       if (this.$quickChatBar) this.$quickChatBar.classList.remove('is-open');
       this.closeSettings();
