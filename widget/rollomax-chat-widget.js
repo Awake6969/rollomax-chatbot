@@ -3296,7 +3296,11 @@
           return;
         }
         var bottom = area.scrollHeight - area.clientHeight;
-        var start = el.getBoundingClientRect().top - area.getBoundingClientRect().top + area.scrollTop - 12;
+        // Kein Mini-Polster mehr vor der neuen Nachricht (war -12): Reißt die Leiste
+        // "Direkt Termin sichern" gerade erst wieder auf (Raphael 09.12.2026, ab der
+        // zweiten freien Antwort), zeigte das Polster sonst noch das Ende der
+        // vorherigen Nachricht direkt unter der Leiste an - wirkte abgeschnitten.
+        var start = el.getBoundingClientRect().top - area.getBoundingClientRect().top + area.scrollTop;
         var ziel = Math.max(0, Math.min(bottom, start));
         // Methoden optional aufrufen: der Node-Test-Harness lädt nur ausgewählte Methoden.
         if (self.knopfStreifenUnten) {
@@ -3835,14 +3839,10 @@
       // gerade erst gesetzte Scroll-Position der echten Bot-Antwort (scrollToMessageStart
       // in addMessage) und zeigte sofort nur die Formularfelder, nicht mehr die Antwort
       // selbst. Position bleibt am Antwortanfang, das Formular ist direkt darunter
-      // erreichbar. _activeContactForm war bisher nie gesetzt (totes Flag trotz Prüfung
-      // in appendMessageElement/scrollToMessageStart) - jetzt aktiviert, damit neue
-      // Nachrichten weiterhin vor dem Formular eingefügt werden. Bewusst erst einen
-      // rAF-Tick später gesetzt, NACH der schon laufenden scrollToMessageStart der
-      // Antwort (gleiche Frame-Reihenfolge, FIFO) - sonst würde deren eigene
-      // Formular-Prüfung sofort selbst wieder nach unten springen.
-      var self2 = this;
-      requestAnimationFrame(function() { self2._activeContactForm = form; });
+      // erreichbar. _activeContactForm bewusst NICHT gesetzt: scrollToMessageStart
+      // springt sonst bei JEDER folgenden Bot-Antwort wieder hart ans Formular (eigene
+      // Prüfung dort), solange der Besucher weiterschreibt statt das Formular
+      // auszufüllen - genau das soll dieser Fix vermeiden.
 
       var submitBtn = form.querySelector('#lead-submit-btn');
       submitBtn.addEventListener('click', function() {
