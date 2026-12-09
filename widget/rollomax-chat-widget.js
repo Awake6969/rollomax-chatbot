@@ -2739,7 +2739,6 @@
       this.variant = variant;
     }
 
-    /* ── Eingabefeld über der Tastatur sichtbar halten (iPhone, Review Focus) ── */
     bindInlineVisibility() {
       if (typeof IntersectionObserver === 'undefined') return;
       var self = this;
@@ -2748,8 +2747,10 @@
         _syncBubbleVisibility();
       }, { threshold: 0.15 });
       io.observe(self);
+      self._inlineIo = io;
     }
 
+    /* ── Eingabefeld über der Tastatur sichtbar halten (iPhone, Review Focus) ── */
     bindViewportKeyboardFix() {
       var self = this;
       if (this.mode !== 'bubble' || typeof window === 'undefined' || !window.visualViewport) return;
@@ -3051,6 +3052,7 @@
       }
 
       this.isOpen = true;
+      if (this.mode !== 'inline') _syncBubbleVisibility();
       this.$chatWindow.classList.add('is-open');
       if (this.$quickChatBar) this.$quickChatBar.classList.add('is-open');
 
@@ -4035,6 +4037,14 @@
     }
 
     disconnectedCallback() {
+      if (this._inlineIo) {
+        this._inlineIo.disconnect();
+        this._inlineIo = null;
+        if (_instances.inline === this) {
+          _inlineVisible = false;
+          _syncBubbleVisibility();
+        }
+      }
       if (this._feedbackCheckInterval) {
         clearInterval(this._feedbackCheckInterval);
         this._feedbackCheckInterval = null;
