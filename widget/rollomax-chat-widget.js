@@ -3074,7 +3074,11 @@
     showChatUI() {
       this.$messagesArea.classList.remove('hidden');
       this.$inputArea.classList.remove('hidden');
-      if (this.$bookingCta) this.$bookingCta.classList.remove('hidden');
+      // Direkt-Termin-Leiste NICHT mehr sofort beim Öffnen zeigen (Raphael 09.12.2026:
+      // drängt zu früh zum Termin, bevor der Besucher überhaupt eine Frage gestellt hat,
+      // schneidet zusätzlich die erste Begrüßungszeile an, Sammel-SICHT-Restbefund
+      // 08.12.2026). Erscheint stattdessen gemeinsam mit der Rückruf-Leiste, siehe
+      // showCallbackBar().
 
       // Send welcome message if no messages yet. Im aktiven Formular-Chat (Task 9)
       // liefert begruessungFuer() null: keine Begrüßung, keine Start-Chips - der
@@ -3696,6 +3700,9 @@
       // showContact, danach finishIntake mit showTermin): sonst verliert der spätere,
       // termin-berechtigte Aufruf die Information am Return unten (Fund 08.12.2026).
       if (withTermin) this._callbackBarWithTermin = true;
+      // Direkt-Termin-Leiste erst zusammen mit der Rückruf-Leiste zeigen (Raphael
+      // 09.12.2026), nicht mehr beim bloßen Öffnen des Chats.
+      if (this.$bookingCta) this.$bookingCta.classList.remove('hidden');
       if (!this.$callbackBar || this._callbackBarState) return;
       this._callbackBarState = 'button';
       this.renderCallbackBarButton();
@@ -3715,19 +3722,10 @@
       });
       this.$callbackBar.appendChild(btn);
 
-      var phone = document.createElement('div');
-      phone.className = 'callback-bar-phone';
-      phone.innerHTML = 'Jetzt gleich anrufen: <a href="tel:+4312122446">+43 1 212 2446</a>';
-      this.$callbackBar.appendChild(phone);
-      // Telefon-Tipp zählen (Masterplan 3.3 P4, Abschnitt 6): zwei Wochen Tipps auf die
-      // Nummer messen, bevor über "Rückruf vor Telefonnummer" entschieden wird. Eigenes
-      // Ereignis, getrennt von callback_click (das ist der Rückruf-Formular-Knopf).
-      var phoneLink = phone.querySelector('a');
-      if (phoneLink) {
-        phoneLink.addEventListener('click', function() {
-          self.trackEvent('call_click');
-        });
-      }
+      // "Jetzt gleich anrufen"-Telefonlink entfernt (Raphael 09.12.2026: drängt zu
+      // sofortigem Anruf statt sanft im Chat zu bleiben). Rückruf-Knopf bleibt die
+      // einzige CTA in dieser Leiste; die Nummer steht weiterhin im Footer/Kontakt
+      // der Website. call_click wird dadurch nicht mehr gemessen (siehe Rückmeldung).
     }
 
     renderCallbackBarForm(art) {
@@ -3833,8 +3831,19 @@
         '<button class="lead-submit" id="lead-submit-btn">Absenden</button>';
 
       this.appendMessageElement(form);
-      this.scrollToBottom();
-      
+      // Nicht mehr hart nach unten scrollen (Raphael 09.12.2026): Das überschrieb die
+      // gerade erst gesetzte Scroll-Position der echten Bot-Antwort (scrollToMessageStart
+      // in addMessage) und zeigte sofort nur die Formularfelder, nicht mehr die Antwort
+      // selbst. Position bleibt am Antwortanfang, das Formular ist direkt darunter
+      // erreichbar. _activeContactForm war bisher nie gesetzt (totes Flag trotz Prüfung
+      // in appendMessageElement/scrollToMessageStart) - jetzt aktiviert, damit neue
+      // Nachrichten weiterhin vor dem Formular eingefügt werden. Bewusst erst einen
+      // rAF-Tick später gesetzt, NACH der schon laufenden scrollToMessageStart der
+      // Antwort (gleiche Frame-Reihenfolge, FIFO) - sonst würde deren eigene
+      // Formular-Prüfung sofort selbst wieder nach unten springen.
+      var self2 = this;
+      requestAnimationFrame(function() { self2._activeContactForm = form; });
+
       var submitBtn = form.querySelector('#lead-submit-btn');
       submitBtn.addEventListener('click', function() {
         var name = form.querySelector('#lead-name').value.trim();
@@ -3849,6 +3858,7 @@
           self.announceLead(data);
           form.innerHTML = '<div class="lead-success">Vielen Dank! Ihre Daten wurden erfolgreich übermittelt. Wir melden uns in Kürze bei Ihnen.</div>';
           self.trackEvent('lead_captured', { source: 'chat' });
+          if (self._activeContactForm === form) self._activeContactForm = null;
         }).catch(function() {
           submitBtn.disabled = false;
           submitBtn.textContent = 'Absenden';
@@ -3950,7 +3960,13 @@
         this.hideTypingIndicator();
 
         if (data.reply) {
-          this.addMessage(data.reply, 'bot', { showContact: true });
+          // Rückruf-/Termin-Leiste nicht schon bei der allerersten freien KI-Antwort
+          // zeigen (Raphael 09.12.2026: Besucher erst sanft Infos erfragen, Kontaktdaten
+          // erst am Ende). Ab der zweiten Antwort im freien Chat gilt die bisherige
+          // Regel unverändert weiter; die geführte Aufnahme (finishIntake) zeigt die
+          // Leiste ohnehin erst nach allen Fragen, unabhängig von diesem Zähler.
+          this._freeChatReplyCount = (this._freeChatReplyCount || 0) + 1;
+          this.addMessage(data.reply, 'bot', { showContact: this._freeChatReplyCount > 1 });
         }
 
         if (data.suggested_actions && data.suggested_actions.length > 0) {
