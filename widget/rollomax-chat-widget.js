@@ -2939,18 +2939,15 @@
       });
 
       // ROLLOMAX-KNOPFREIHE-20261123: Ausblend-Streifen endet, sobald der Nutzer selbst scrollt.
-      // Gilt genauso für den Streifen oben (Restbefund 2, 09.12.2026): beide sind an eine
-      // feste Pixelposition im Viewport gebunden und veralten, sobald sich scrollTop ändert.
       ['wheel', 'touchmove', 'keydown'].forEach(function(ev) {
         self.$messagesArea.addEventListener(ev, function() {
-          if (self._ruheUnten || self._ruheOben) { self._ruheUnten = 0; self._ruheOben = 0; self.updateScrollFade(); }
+          if (self._ruheUnten) { self._ruheUnten = 0; self.updateScrollFade(); }
         }, { passive: true });
       });
       // Jede andere Bewegung (Scrollbalken ziehen, Programm-Scroll) beendet ihn ebenfalls.
       this.$messagesArea.addEventListener('scroll', function() {
-        if ((self._ruheUnten || self._ruheOben) && Math.abs(self.$messagesArea.scrollTop - (self._ruhePos || 0)) > 3) {
+        if (self._ruheUnten && Math.abs(self.$messagesArea.scrollTop - (self._ruhePos || 0)) > 3) {
           self._ruheUnten = 0;
-          self._ruheOben = 0;
           self.updateScrollFade();
         }
       }, { passive: true });
@@ -3284,7 +3281,6 @@
           area.scrollTop = area.scrollHeight;
         }
         self._ruheUnten = 0;
-        self._ruheOben = 0;
         if (self.updateScrollFade) self.updateScrollFade();
       });
     }
@@ -3306,13 +3302,6 @@
         // vorherigen Nachricht direkt unter der Leiste an - wirkte abgeschnitten.
         var start = el.getBoundingClientRect().top - area.getBoundingClientRect().top + area.scrollTop;
         var ziel = Math.max(0, Math.min(bottom, start));
-        // Restbefund 2 (Raphael 09.12.2026): Nehmen Leisten (Rückruf/Termin) gerade erst
-        // Platz weg, reicht das Scroll-Maximum "bottom" manchmal nicht bis zum
-        // Nachrichtenanfang "start" - der Rest der VORHERIGEN Nachricht blieb dann
-        // mitten im Wort abgeschnitten über der neuen Antwort sichtbar. Statt des
-        // Abrisses wird dieser Rest oben genauso ausgeblendet wie ein angeschnittener
-        // Knopf unten (knopfStreifenUnten).
-        self._ruheOben = Math.max(0, start - ziel);
         // Methoden optional aufrufen: der Node-Test-Harness lädt nur ausgewählte Methoden.
         if (self.knopfStreifenUnten) {
           // Ruhelage ohne Smooth-Animation setzen: der Scroll-Wächter unten vergleicht mit ihr.
@@ -3350,30 +3339,16 @@
       return streifen > 0 && streifen < h / 3 ? Math.ceil(streifen) : 0;
     }
 
-    /* Ausblend-Streifen oben/unten (nur in Ruhelage) und weicher Auslauf der wischbaren
-       Knopfzeile. Oben blendet den Rest der vorherigen Nachricht aus, den der
-       Scroll-Clamp in scrollToMessageStart nicht mehr unter den Nachrichtenanfang
-       scrollen konnte (Restbefund 2, Raphael 09.12.2026); unten den angeschnittenen
-       Knopf (knopfStreifenUnten). Beide zusammen ein Gradient, da mask-image nur ein
-       Bild gleichzeitig erlaubt. */
+    /* Ausblend-Streifen unten (nur in Ruhelage) und weicher Auslauf der wischbaren Knopfzeile. */
     updateScrollFade() {
       var area = this.$messagesArea;
       if (!area) return;
       var self = this;
       requestAnimationFrame(function() {
-        var oben = self._ruheOben > 0 ? self._ruheOben : 0;
         var unten = self._ruheUnten > 0 ? self._ruheUnten : 0;
-        var maske = '';
-        if (oben && unten) {
-          maske = 'linear-gradient(to bottom, transparent ' + oben + 'px, #000 ' + oben + 'px, #000 calc(100% - ' + unten + 'px), transparent calc(100% - ' + unten + 'px))';
-        } else if (oben) {
-          maske = 'linear-gradient(to bottom, transparent ' + oben + 'px, #000 ' + oben + 'px)';
-        } else if (unten) {
-          maske = 'linear-gradient(to bottom, #000 calc(100% - ' + unten + 'px), transparent calc(100% - ' + unten + 'px))';
-        }
+        var maske = unten ? 'linear-gradient(to bottom, #000 calc(100% - ' + unten + 'px), transparent calc(100% - ' + unten + 'px))' : '';
         area.style.webkitMaskImage = maske;
         area.style.maskImage = maske;
-        area.setAttribute('data-ruhe-oben', String(oben));
         area.setAttribute('data-ruhe-unten', String(unten));
         var sa = self.$suggestedActions;
         if (sa) {
