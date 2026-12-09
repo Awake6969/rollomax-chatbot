@@ -749,6 +749,19 @@
       scroll-behavior: smooth;
     }
 
+    /* ROLLOMAX-SCROLL-SPACER-1209: ChatGPT-Muster (Hauptagent 09.12.2026, Restbefund 2).
+       Haelt eine neue Bot-Antwort oben buendig im Sichtbereich erreichbar statt den Rest
+       der vorherigen Nachricht anzuschneiden. display:none in Ruhe, damit das 12px-Gap
+       der .messages-area nicht ungefragt Leerraum addiert. */
+    .scroll-spacer {
+      display: none;
+      flex-shrink: 0;
+      width: 100%;
+    }
+    .scroll-spacer.is-active {
+      display: block;
+    }
+
     /* ── Message bubble ─────────────────────────────────────────────── */
     .message {
       display: flex;
@@ -3258,9 +3271,41 @@
     }
 
     appendMessageElement(el) {
-      // Neue Inhalte vor dem Formular einfügen, damit Eingabefokus und Reihenfolge erhalten bleiben.
+      // Neue Inhalte vor Formular UND Scroll-Abstandshalter einfügen, damit Eingabefokus
+      // und Reihenfolge erhalten bleiben (der Abstandshalter steht per Konstruktion immer
+      // vor einem aktiven Formular, siehe growScrollSpacer).
+      var area = this.$messagesArea;
       var form = this._activeContactForm;
-      this.$messagesArea.insertBefore(el, form && form.parentNode === this.$messagesArea ? form : null);
+      var spacer = this.$scrollSpacer;
+      var ref = null;
+      if (spacer && spacer.parentNode === area) ref = spacer;
+      else if (form && form.parentNode === area) ref = form;
+      area.insertBefore(el, ref);
+    }
+
+    /* ROLLOMAX-SCROLL-SPACER-1209: Abstandshalter stumm auf 0 setzen (Hauptagent 09.12.2026).
+       Vor jeder Neuberechnung aufrufen, damit "start"/"scrollHeight" gegen den echten
+       Inhalt gemessen werden, nicht gegen einen Rest vom letzten Mal. */
+    collapseScrollSpacer() {
+      var sp = this.$scrollSpacer;
+      if (!sp) return;
+      sp.classList.remove('is-active');
+      sp.style.height = '0px';
+    }
+
+    /* Abstandshalter auf die fehlende Höhe setzen und direkt hinter "afterEl" einhängen
+       (nach dem Formular-Platz wie appendMessageElement, siehe dort). */
+    growScrollSpacer(afterEl, hoehe) {
+      var sp = this.$scrollSpacer;
+      if (!sp || sp.parentNode !== this.$messagesArea) {
+        sp = document.createElement('div');
+        sp.className = 'scroll-spacer';
+        sp.setAttribute('aria-hidden', 'true');
+        this.$scrollSpacer = sp;
+      }
+      afterEl.parentNode.insertBefore(sp, afterEl.nextSibling);
+      sp.classList.add('is-active');
+      sp.style.height = Math.ceil(hoehe) + 'px';
     }
 
     scrollToBottom() {
@@ -3274,6 +3319,9 @@
           area.appendChild(form);
           if (focused && form.contains(focused)) focused.focus({ preventScroll: true });
         }
+        // Echter Boden gefragt: kein stehengebliebener Abstandshalter einer vorigen
+        // Bot-Antwort soll vor dem tatsächlichen Ende noch Leerraum zeigen.
+        self.collapseScrollSpacer();
         // CSS smooth kann am iPhone mehrere Frames hinter neuen Inhalten zurückbleiben.
         if (form && area.contains(form)) {
           area.scrollTo({ top: area.scrollHeight, behavior: 'instant' });
@@ -3292,15 +3340,30 @@
       var area = this.$messagesArea;
       requestAnimationFrame(function() {
         if (self._activeContactForm && area.contains(self._activeContactForm)) {
+          self.collapseScrollSpacer();
           self.scrollToBottom();
           return;
         }
-        var bottom = area.scrollHeight - area.clientHeight;
+        // Abstandshalter zuerst stumm auf 0, sonst zaehlt sein Rest vom letzten Mal in
+        // "scrollHeight" mit und verfaelscht die folgende Messung.
+        self.collapseScrollSpacer();
         // Kein Mini-Polster mehr vor der neuen Nachricht (war -12): Reißt die Leiste
         // "Direkt Termin sichern" gerade erst wieder auf (Raphael 09.12.2026, ab der
         // zweiten freien Antwort), zeigte das Polster sonst noch das Ende der
         // vorherigen Nachricht direkt unter der Leiste an - wirkte abgeschnitten.
         var start = el.getBoundingClientRect().top - area.getBoundingClientRect().top + area.scrollTop;
+        // ROLLOMAX-SCROLL-SPACER-1209 (ChatGPT-Muster, Hauptagent 09.12.2026, Restbefund 2):
+        // Reicht der Inhalt nicht bis "start" plus eine volle Sichthöhe, fehlte bisher am
+        // Scroll-Maximum ("bottom") genau dieser Rest - der Anfang der neuen Antwort war
+        // nicht erreichbar, stattdessen blieb der Rest der VORHERIGEN Nachricht oben
+        // angeschnitten stehen. Statt zu klemmen: Abstandshalter einfügen, damit "start"
+        // immer erreichbar ist. Die neue Antwort steht dann oben bündig, darunter Leerraum
+        // (wie ChatGPT), nie mehr ein abgeschnittener Rest.
+        var fehlend = (start + area.clientHeight) - area.scrollHeight;
+        if (fehlend > 0) {
+          self.growScrollSpacer(el, fehlend);
+        }
+        var bottom = area.scrollHeight - area.clientHeight;
         var ziel = Math.max(0, Math.min(bottom, start));
         // Methoden optional aufrufen: der Node-Test-Harness lädt nur ausgewählte Methoden.
         if (self.knopfStreifenUnten) {
