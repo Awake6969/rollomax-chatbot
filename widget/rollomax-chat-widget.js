@@ -3389,6 +3389,19 @@
         // immer erreichbar ist. Die neue Antwort steht dann oben bündig, darunter Leerraum
         // (wie ChatGPT), nie mehr ein abgeschnittener Rest.
         var fehlend = (start + area.clientHeight) - area.scrollHeight;
+        // Ist der Verlauf kuerzer als die Flaeche, meldet scrollHeight die Flaechenhoehe statt der
+        // Inhaltshoehe; die Rechnung oben fehlt dann genau um diese Differenz (Handy 20.12.2026:
+        // 66 px, Frage stand 78 statt 12 px unter dem Kopf). Dann das Inhaltsende direkt am
+        // Abstandshalter messen (Hoehe 0, am Ende des Verlaufs), unabhaengig von der Klemmung.
+        if (area.scrollHeight <= area.clientHeight) {
+          self.growScrollSpacer(el, 0);
+          var sp = self.$scrollSpacer;
+          if (sp && sp.parentNode === area && sp.getBoundingClientRect) {
+            var inhaltsEnde = sp.getBoundingClientRect().top - area.getBoundingClientRect().top + area.scrollTop;
+            fehlend = (start + area.clientHeight) - inhaltsEnde;
+          }
+          if (fehlend <= 0) self.collapseScrollSpacer();
+        }
         if (fehlend > 0) {
           self.growScrollSpacer(el, fehlend);
         }
