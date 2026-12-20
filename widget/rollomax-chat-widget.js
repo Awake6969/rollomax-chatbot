@@ -1152,18 +1152,22 @@
       min-width: 44px;
       min-height: 44px;
       border: none;
+      /* Foto-Knopf sichtbar (Chat-Routine 20.12.2026: 1 Foto in 41 Leads, das graue Symbol ging unter). */
       background: transparent;
-      color: #999;
+      background: color-mix(in srgb, var(--accent) 10%, transparent);
+      color: var(--accent);
+      /* Symbol abgedunkelt: Gold-Default haette gegen Weiss nur 2,24:1 (QA 20.12.2026), so ca. 3,9:1. */
+      color: color-mix(in srgb, var(--accent) 75%, #000);
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      border-radius: 8px;
+      border-radius: 12px;
       padding: 0;
-      transition: color 150ms ease-out;
+      transition: background-color 150ms ease-out, color 150ms ease-out;
       flex-shrink: 0;
     }
-    .upload-btn:hover { color: var(--accent); }
+    .upload-btn:hover { color: var(--accent-hover, var(--accent)); color: color-mix(in srgb, var(--accent-hover, var(--accent)) 75%, #000); background: color-mix(in srgb, var(--accent) 18%, transparent); }
     .upload-btn svg { width: 22px; height: 22px; fill: currentColor; pointer-events: none; }
     .upload-input { display: none; }
 
