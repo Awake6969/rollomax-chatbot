@@ -2687,7 +2687,10 @@
     apiPrefill(text) {
       if (!text) return;
       this.apiOpen();
+      // Die gleich gesendete Frage-Blase merken; die Antwort direkt darauf zeigt sie mit an.
+      this._frageAnkerNaechste = true;
       this.handleSend(text, 'service_problem_button');
+      this._frageAnkerNaechste = false;
     }
 
     connectedCallback() {
@@ -3259,6 +3262,10 @@
       };
       this.messages.push(msg);
       var el = this.renderMessage(msg);
+      if (role === 'user' && this._frageAnkerNaechste) {
+        this._frageAnkerEl = el;
+        this._frageAnkerNaechste = false;
+      }
       if (role === 'bot' && el) {
         this.scrollToMessageStart(el);
       } else {
@@ -3293,8 +3300,9 @@
       sp.style.height = '0px';
     }
 
-    /* Abstandshalter auf die fehlende Höhe setzen und direkt hinter "afterEl" einhängen
-       (nach dem Formular-Platz wie appendMessageElement, siehe dort). */
+    /* Abstandshalter auf die fehlende Höhe setzen und ans Ende einhängen, nur vor ein aktives
+       Formular (gleiche Regel wie appendMessageElement). "afterEl" bleibt als Signatur für die
+       Aufrufer erhalten, wird seit dem Race-Fix 20.12.2026 aber nicht mehr gelesen. */
     growScrollSpacer(afterEl, hoehe) {
       var sp = this.$scrollSpacer;
       if (!sp || sp.parentNode !== this.$messagesArea) {
@@ -3303,7 +3311,13 @@
         sp.setAttribute('aria-hidden', 'true');
         this.$scrollSpacer = sp;
       }
-      afterEl.parentNode.insertBefore(sp, afterEl.nextSibling);
+      // Immer ans Ende (nur vor ein aktives Formular), nie direkt hinter "afterEl": Kommt im
+      // selben Frame schon die naechste Nachricht (Website-Startknopf, Produktkarte direkt nach
+      // der Begruessung), landete der Abstandshalter sonst zwischen beiden, und jede weitere
+      // Antwort rutschte ueber die Besucherfrage (E2E Handy 20.12.2026).
+      var area = this.$messagesArea;
+      var form = this._activeContactForm;
+      area.insertBefore(sp, form && form.parentNode === area ? form : null);
       sp.classList.add('is-active');
       sp.style.height = Math.ceil(hoehe) + 'px';
     }
@@ -3334,7 +3348,10 @@
     }
 
     /* Bot-Nachricht: nach unten scrollen, aber nie über ihren Anfang hinaus. Sonst rutscht der
-       Anfang langer Antworten (Begrüßung am iPhone) unter die Kopfzeile (WebKit-E2E 29.10.2026). */
+       Anfang langer Antworten (Begrüßung am iPhone) unter die Kopfzeile (WebKit-E2E 29.10.2026).
+       Nach prefill (Produktkarte, Service-Knopf) bleibt die kurze Frage-Blase darüber sichtbar,
+       weil der Besucher sonst nicht sieht, was in seinem Namen gefragt wurde (design-auge
+       19.12.2026); getippte Fragen bleiben unverändert. */
     scrollToMessageStart(el) {
       var self = this;
       var area = this.$messagesArea;
@@ -3351,7 +3368,13 @@
         // "Direkt Termin sichern" gerade erst wieder auf (Raphael 09.12.2026, ab der
         // zweiten freien Antwort), zeigte das Polster sonst noch das Ende der
         // vorherigen Nachricht direkt unter der Leiste an - wirkte abgeschnitten.
-        var start = el.getBoundingClientRect().top - area.getBoundingClientRect().top + area.scrollTop;
+        // Frage-Anker (19.12.2026): nach prefill bleibt die kurze Frage-Blase über der Antwort sichtbar.
+        var anker = el, vorher = el.previousElementSibling;
+        if (vorher && vorher === self._frageAnkerEl) {
+          self._frageAnkerEl = null;
+          if (vorher.getBoundingClientRect().height <= area.clientHeight * 0.5) anker = vorher;
+        }
+        var start = anker.getBoundingClientRect().top - area.getBoundingClientRect().top + area.scrollTop;
         // ROLLOMAX-SCROLL-SPACER-1209 (ChatGPT-Muster, Hauptagent 09.12.2026, Restbefund 2):
         // Reicht der Inhalt nicht bis "start" plus eine volle Sichthöhe, fehlte bisher am
         // Scroll-Maximum ("bottom") genau dieser Rest - der Anfang der neuen Antwort war
@@ -3497,18 +3520,35 @@
         btn.type = 'button';
         btn.textContent = text;
         btn.addEventListener('click', function() {
-          self.$suggestedActions.classList.add('hidden');
-          self.trackEvent('quick_reply', { value: text });
-          var knownProdukt = produktFromStartKnopf(text);
-          if (text === texts[0] || knownProdukt) {
-            self.startIntake(knownProdukt);
-          } else {
-            self.handleSend(text, 'quick_reply');
-          }
+          self.startKnopfAuslösen(text, '');
         });
         self.$suggestedActions.appendChild(btn);
       });
       this.$suggestedActions.classList.remove('hidden');
+    }
+
+    /* Startknopf auslösen, aus dem Chat (quelle '') oder vor dem Öffnen von der Website
+       (quelle 'vorab', Paket D 20.12.2026). value trägt die Quelle als Präfix, damit die
+       Nachmessung Vorab-Knöpfe von Knöpfen im offenen Chat trennt. */
+    startKnopfAuslösen(text, quelle) {
+      var texts = TEXTE_V2.start_knoepfe || [];
+      if (!text || texts.indexOf(text) === -1) return false;
+      this.$suggestedActions.classList.add('hidden');
+      this.trackEvent('quick_reply', { value: (quelle ? quelle + ':' : '') + text });
+      var knownProdukt = produktFromStartKnopf(text);
+      if (text === texts[0] || knownProdukt) {
+        this.startIntake(knownProdukt);
+      } else {
+        this.handleSend(text, 'quick_reply');
+      }
+      return true;
+    }
+
+    apiStartKnopf(text) {
+      var texts = TEXTE_V2.start_knoepfe || [];
+      if (!text || texts.indexOf(text) === -1) return false;
+      this.apiOpen();
+      return this.startKnopfAuslösen(text, 'vorab');
     }
 
     /* ── Aufnahme (Plan 2 Task 5, Reihenfolge aus Bass-Antwort Block 4) ──
@@ -4714,6 +4754,13 @@
         open: function() {
           var inst = _instances.inline || _instances.bubble;
           if (inst) inst.apiOpen();
+        },
+        startKnopf: function(text) {
+          var inst = _instances.inline || _instances.bubble;
+          return inst ? inst.apiStartKnopf(text) : false;
+        },
+        startKnoepfe: function() {
+          return (TEXTE_V2.start_knoepfe || []).slice();
         },
         prefill: function(text) {
           var inst = _instances.inline || _instances.bubble;
