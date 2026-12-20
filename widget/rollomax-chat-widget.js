@@ -3550,7 +3550,12 @@
       var texts = TEXTE_V2.start_knoepfe || [];
       if (!text || texts.indexOf(text) === -1) return false;
       this.apiOpen();
-      return this.startKnopfAuslösen(text, 'vorab');
+      // Wie apiPrefill: greift der handleSend-Pfad, bleibt die Besucherfrage ueber der Antwort sichtbar.
+      // Im Aufnahme-Pfad entsteht keine Besucherblase, daher den Merker danach immer zuruecksetzen.
+      this._frageAnkerNaechste = true;
+      var ok = this.startKnopfAuslösen(text, 'vorab');
+      this._frageAnkerNaechste = false;
+      return ok;
     }
 
     /* ── Aufnahme (Plan 2 Task 5, Reihenfolge aus Bass-Antwort Block 4) ──
