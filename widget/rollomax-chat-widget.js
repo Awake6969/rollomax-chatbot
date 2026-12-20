@@ -3375,6 +3375,8 @@
           if (vorher.getBoundingClientRect().height <= area.clientHeight * 0.5) anker = vorher;
         }
         var start = anker.getBoundingClientRect().top - area.getBoundingClientRect().top + area.scrollTop;
+        // 12px Luft über der verankerten Frage, sonst klebt sie an der Kopfzeile (design-auge 20.12.).
+        if (anker !== el) start = Math.max(0, start - 12);
         // ROLLOMAX-SCROLL-SPACER-1209 (ChatGPT-Muster, Hauptagent 09.12.2026, Restbefund 2):
         // Reicht der Inhalt nicht bis "start" plus eine volle Sichthöhe, fehlte bisher am
         // Scroll-Maximum ("bottom") genau dieser Rest - der Anfang der neuen Antwort war
