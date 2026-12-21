@@ -392,19 +392,24 @@
     }
     .chat-header-title {
       flex: 1;
+      min-width: 0;
       font-size: 16px;
       font-weight: 600;
       font-family: var(--font-body);
       display: flex;
       align-items: center;
       gap: 8px;
+      /* design-auge-r1 Fund 9, 21.12.2026: "RolloMax Berater" brach im schmalen
+         Kopf um; Ellipsis statt Umbruch, der Online-Punkt sitzt jetzt am Foto
+         (.chat-avatar::after) statt als eigenes schwebendes Element davor. */
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
+    /* Punkt zog aufs Foto um (.chat-avatar::after), dieses Element bleibt nur noch
+       fuer alten Markup-Bezug stehen und wird ausgeblendet. */
     .online-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--online);
-      flex-shrink: 0;
+      display: none;
     }
     .ki-badge {
       display: inline-flex;
@@ -413,9 +418,11 @@
       font-size: 16px;
       font-weight: 700;
       padding: 2px 8px;
-      border: 1.5px solid var(--accent);
+      /* design-auge-r1 Fund 7, 21.12.2026: Rot war Dauerrauschen im Kopf; das
+         Kennzeichen ist keine Aktion, braucht also keine Markenfarbe. */
+      border: 1.5px solid rgba(255,255,255,0.6);
       border-radius: 12px;
-      color: var(--accent);
+      color: #fff;
       line-height: 1.2;
       flex-shrink: 0;
     }
@@ -490,12 +497,14 @@
       background: #FAFAFA;
       border-top: 1px solid #ECECEC;
     }
+    /* design-auge-r1 Fund 7, 21.12.2026: Rot war Dauerrauschen auf dem
+       Datenschutz-Link, obwohl er keine Hauptaktion ist. */
     .hint-link {
-      color: var(--accent);
+      color: #3a3a3a;
       text-decoration: underline;
       font-weight: 600;
     }
-    .hint-link:hover { color: var(--accent-hover); }
+    .hint-link:hover { color: #1f1f1f; }
 
     /* ── Startknöpfe als Chips ─────────────────────────────────────── */
     .start-chips {
@@ -504,58 +513,43 @@
       gap: 8px;
       padding: 0 16px 14px;
     }
-    .start-chip {
-      border: 1.5px solid var(--accent);
-      background: #fff;
-      color: var(--primary);
-      border-radius: 999px;
-      padding: 10px 16px;
-      font-size: 14.5px;
-      font-weight: 600;
-      font-family: var(--font-body);
-      cursor: pointer;
-      min-height: 44px;
-      transition: background 150ms ease-out, transform 150ms ease-out;
-    }
-    @media (hover: hover) {
-      .start-chip:hover { background: var(--accent); color: #fff; transform: translateY(-1px); }
-    }
 
-    /* ── Aufnahme-Karte (Fortschritt, Frage, Auswahlknöpfe) ──────────── */
-    .intake-progress {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--accent);
-      letter-spacing: 0.3px;
-      margin: 0 0 6px;
-    }
-    .intake-options {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 4px 16px 14px;
-    }
-    .intake-option-btn {
-      border: 1.5px solid #DDD;
+    /* ── Eine Chip-Klasse fuer alle Auswahlen (design-auge-r1 Fund 3, 21.12.2026):
+       Start-, Aufnahme- und Skip-Knopf sahen vorher wie drei verschiedene Bausteine
+       aus (rote Pille, graues Rechteck, Textlink). Jetzt dieselbe ruhige Flaeche;
+       Rot bleibt der je Ansicht einen Hauptaktion vorbehalten (Senden-Kreis,
+       Weiter-Knopf mit Eingabe) - keiner dieser drei zaehlt dazu. ─────────────── */
+    .start-chip,
+    .intake-option-btn,
+    .intake-skip-btn {
+      border: 1.5px solid #d9d9d9;
       background: #fff;
-      color: var(--primary);
+      color: #1f1f1f;
       border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 14.5px;
+      padding: 0 18px;
+      font-size: 16px;
+      font-weight: 500;
       font-family: var(--font-body);
       cursor: pointer;
-      min-height: 44px;
-      text-align: left;
+      min-height: 48px;
       transition: border-color 150ms ease-out, background 150ms ease-out;
     }
+    .intake-option-btn { text-align: left; }
     /* Hover nur mit echter Maus: auf dem iPhone blieb :hover nach dem Tipp an der Stelle
        hängen und der nächste Schritt wirkte vorgewählt (WebKit-E2E 29.10.2026). */
     @media (hover: hover) {
-      .intake-option-btn:hover { border-color: var(--accent); background: #FFF8F0; }
+      .start-chip:hover,
+      .intake-option-btn:hover,
+      .intake-skip-btn:hover {
+        border-color: var(--accent);
+        background: #FFF8F0;
+      }
     }
     /* Nach der Auswahl: Reihe sperren statt weiter anklickbar zu lassen
        (iPhone-E2E 29.10.2026 zeigte stehengebliebene aktive Chips). */
-    .intake-option-btn:disabled {
+    .start-chip:disabled,
+    .intake-option-btn:disabled,
+    .intake-skip-btn:disabled {
       opacity: 0.5;
       cursor: not-allowed;
     }
@@ -564,28 +558,48 @@
       background: #FFF8F0;
       font-weight: 600;
     }
-    .intake-freitext {
+
+    /* ── Aufnahme-Karte (Fortschritt, Frage, Auswahlknöpfe) ──────────── */
+    .intake-progress {
+      /* design-auge-r1 Fund 6, 21.12.2026: Schrittanzeige war 11px fett signalrot
+         mit eigener linker Kante; jetzt ruhiger Fliesstext wie Zeit und Hinweiszeile. */
+      font-size: 13px;
+      font-weight: 500;
+      color: #6b6b6b;
+      letter-spacing: 0.02em;
+      margin: 0 0 6px;
+      /* Fund 5: Zaehler klebte an der Kopfkante der Karte. */
+      padding-top: 16px;
+    }
+    .intake-options {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
       padding: 4px 16px 14px;
-      align-items: center;
+    }
+    .intake-freitext {
+      /* Fund 5: PLZ-Feld und Weiter-Knopf jetzt volle Breite als Grid-Zeile. */
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      padding: 4px 16px 14px;
     }
     .intake-freitext input {
-      flex: 1;
       min-width: 0;
-      min-height: 44px;
+      min-height: 52px;
       border: 1.5px solid #DDD;
       border-radius: 12px;
       padding: 0 14px;
-      font-size: 15px;
+      font-size: 16px;
       font-family: var(--font-body);
     }
     .intake-freitext input:focus { outline: none; border-color: var(--accent); }
     .intake-freitext input:disabled { opacity: 0.6; }
     .intake-freitext-btn {
-      min-height: 44px;
+      /* Weiter-Knopf bleibt die eine rote Hauptaktion dieser Ansicht (design-auge-r1
+         Fund 2/3, 21.12.2026: "Rot nur fuer eine Hauptaktion je Ansicht"). */
+      min-height: 52px;
       min-width: 72px;
-      flex-shrink: 0;
       white-space: nowrap;
       border: none;
       border-radius: 12px;
@@ -597,17 +611,6 @@
       cursor: pointer;
     }
     .intake-freitext-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .intake-skip-btn {
-      border: none;
-      background: none;
-      color: #888;
-      font-size: 13px;
-      text-decoration: underline;
-      cursor: pointer;
-      padding: 10px 16px 14px;
-      min-height: 44px;
-    }
-    .intake-skip-btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .messhilfe-details {
       padding: 0 16px 10px;
     }
@@ -718,12 +721,28 @@
     .contact-form-submit:disabled { opacity: 0.5; cursor: not-allowed; }
 
     /* ── Drei-Knöpfe-Leiste nach der Aufnahme (RV1-Text 5, CCC-Lauf 20.12.2026,
-       Register P261221-872d): .callback-bar-btn bleibt unveraendert (ein Knopf,
-       andere Stellen), hier nur zusaetzlich gestapelt mit Abstand. ─────────── */
+       Register P261221-872d, design-auge-r1 Fund 2, 21.12.2026): drei gleich
+       gewichtete ruhige Sekundär-Knöpfe statt drei vollflächig roten Balken,
+       keiner zählt als die eine Hauptaktion dieser Ansicht. Die Einzelknopf-
+       Leiste (.callback-bar-btn ohne .callback-bar-choice, z. B. "Rückruf
+       anfordern") bleibt unverändert die rote Hauptaktion ihrer Ansicht. ───── */
     .callback-bar-choice {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
+    }
+    .callback-bar-choice .callback-bar-btn {
+      background: #fff;
+      border: 1.5px solid #d9d9d9;
+      color: #1f1f1f;
+      font-weight: 600;
+      min-height: 52px;
+    }
+    @media (hover: hover) {
+      .callback-bar-choice .callback-bar-btn:hover {
+        background: #FFF8F0;
+        border-color: var(--accent);
+      }
     }
 
     /* ── Foto-Vorschau mit Entfernen (Groesse: bestehende .image-preview oben) ─ */
@@ -955,7 +974,9 @@
       overflow-y: auto;
       transition: border-color 200ms ease-out;
     }
-    .input-area textarea:focus { border-color: var(--accent); }
+    /* design-auge-r1 Fund 4, 21.12.2026: roter Fokusrahmen las sich beim Autofokus
+       der Startansicht wie ein Fehler; ruhiger dunkler Rahmen statt Markenrot. */
+    .input-area textarea:focus { border-color: #1f1f1f; }
     .send-btn {
       width: 44px;
       height: 44px;
@@ -970,10 +991,12 @@
       align-items: center;
       justify-content: center;
       padding: 0;
-      transition: opacity 200ms ease-out;
+      transition: opacity 200ms ease-out, background 200ms ease-out, color 200ms ease-out;
       flex-shrink: 0;
     }
-    .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    /* design-auge-r1 Fund 7, 21.12.2026: die abgeblendete rote Flaeche (opacity .4)
+       wirkte rosa statt neutral leer; jetzt flaches Grau ohne Transparenz-Ton. */
+    .send-btn:disabled { opacity: 1; background: #e6e6e6; color: #9a9a9a; cursor: not-allowed; }
     .send-btn:not(:disabled):hover { opacity: 0.85; }
     .send-btn svg { width: 20px; height: 20px; fill: currentColor; pointer-events: none; }
 
@@ -1033,9 +1056,12 @@
 
     /* ── Avatar ────────────────────────────────────────────────────── */
     .chat-avatar {
-      width: 32px;
-      height: 32px;
-      min-width: 32px;
+      /* design-auge-r1 Fund 9, 21.12.2026: 32px->40px, Online-Punkt zieht als
+         Abzeichen aufs Foto (::after), statt als eigenes Element im Kopf zu
+         schweben (.online-dot ist jetzt display:none). */
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
       border-radius: 50%;
       background: var(--accent);
       color: var(--primary);
@@ -1044,12 +1070,25 @@
       justify-content: center;
       font-weight: 700;
       font-size: 14px;
-      overflow: hidden;
+      overflow: visible;
+      position: relative;
+    }
+    .chat-avatar::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      right: -1px;
+      width: 10px;
+      height: 10px;
+      background: var(--online);
+      border-radius: 50%;
+      border: 2px solid var(--primary);
     }
     .chat-avatar img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      border-radius: 50%;
     }
 
     /* ── Sound toggle ──────────────────────────────────────────────── */
@@ -1394,24 +1433,32 @@
     .config-back { background: #F5F5F5; border: none; color: var(--primary); }
     .config-next { background: var(--accent); border: none; color: #fff; }
 
-    /* ── Handy-Tippflächen (≤480px, Register P261220-7d8d, Design-Bau optik-1221):
-       Start-, Aufnahme- und Kontaktfrage-Knöpfe samt ihrer Eingabefelder auf 48px
-       Mindesthöhe und 16px Schrift (kein iOS-Autozoom bei Fokus); der Abstand lag
-       mit 8px gap in den jeweiligen Reihen schon vorher darüber. Foto-Knopf
-       (.upload-btn) und Senden-Knopf (.send-btn) bleiben runde 44px-Icon-Knöpfe,
-       das sind bestehende Prüfpunkte. ───────────────────────────────────────── */
+    /* ── Handy-Tippflächen (≤480px, Register P261220-7d8d, Design-Bau optik-1221,
+       design-auge-r1 Fund 9, 21.12.2026): Weiter-Knopf, PLZ-Feld und Kontaktformular
+       sind seit der Chip-Vereinheitlichung oben schon global 48 bis 52px hoch; hier
+       bleibt nur noch das Kontaktformular (Folgeschritt nach einem Kontaktfrage-
+       Knopf) sowie das Zwei-Spalten-Raster für Start- und Produkt-Chips am Handy.
+       Foto-Knopf (.upload-btn) und Senden-Knopf (.send-btn) bleiben runde 44px-
+       Icon-Knöpfe, das sind bestehende Prüfpunkte. ─────────────────────────────── */
     @media (max-width: 480px) {
-      .start-chip,
-      .intake-option-btn,
-      .intake-freitext-btn,
-      .intake-skip-btn,
       .contact-form-submit {
         min-height: 48px;
       }
-      .intake-freitext input,
       .contact-form input {
         min-height: 48px;
         font-size: 16px;
+      }
+      .start-chips,
+      .intake-options {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 16px;
+      }
+      .start-chip,
+      .intake-option-btn {
+        min-height: 52px;
+        text-align: center;
       }
     }
 
