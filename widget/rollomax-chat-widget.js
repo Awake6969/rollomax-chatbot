@@ -1423,7 +1423,7 @@
      sonst weicht `check` ab. */
   const TEXTE_V2 = {
   "status": "freigegeben",
-  "hinweis": "CCC-Lauf 29.10.2026 (output/rollomax-chat-plan2-2026-10-29/ccc-texte-chatfenster.md); Freigabe durch Raphael mit der SICHT. Schlüssel und Optionswerte (wert) sind fest. RV1 20.12.2026 (output/rollomax-chat-hochleistung-2026-12-19/ccc-1220-antwort.md, Register P261221-872d, Raphael 21.12.2026 'Alles übernehmen'): aufnahme_start, aufnahme_masse_ueberdachung, aufnahme_kontaktfrage und aufnahme_zwischenzahl (dritter Absatz der PLZ-Frage entfernt, Befund Doppel-PLZ-Frage mit dem direkt folgenden plz-Schritt) neu, aufnahme_zusammenfassung neu (Bot-Nachricht nach Lead-/Mail-/Rückruf-Abschluss). termin_knopf und Produkt-Knöpfe aus RV1 16.11.2026 jetzt ebenfalls freigegeben.",
+  "hinweis": "CCC-Lauf 29.10.2026 (output/rollomax-chat-plan2-2026-10-29/ccc-texte-chatfenster.md); Freigabe durch Raphael mit der SICHT. Schlüssel und Optionswerte (wert) sind fest. RV1 20.12.2026 (output/rollomax-chat-hochleistung-2026-12-19/ccc-1220-antwort.md, Register P261221-872d, Raphael 21.12.2026 'Alles übernehmen'): aufnahme_start, aufnahme_masse_ueberdachung, aufnahme_kontaktfrage neu, aufnahme_zwischenzahl mit allen drei Absätzen aus dem Text-Go (Doppel-PLZ-Frage gegenüber dem plz-Schritt löst stattdessen _plzBereitsGefragt in renderIntakeStep/maybeShowZwischenzahl, Fund QA-FAIL ae14930). aufnahme_zusammenfassung neu (Bot-Nachricht nach Lead-/Mail-/Rückruf-Abschluss, ohne Fettung, Werte live aus this._intake bzw. Schnappschuss), kontaktfrage_mail_knopf/kontaktfrage_rueckruf_knopf neu (Knopftexte aus TEXTE_V2 statt Literal). termin_knopf und Produkt-Knöpfe aus RV1 16.11.2026 jetzt ebenfalls freigegeben.",
   "begruessung": "Ihren Richtpreis erfahren Sie hier ohne Anmeldung oder Kontaktdaten. RolloMax ist ein Wiener Familienbetrieb mit eigenen Monteuren und Schauraum.",
   "hinweiszeile": "Antworten kommen automatisch per KI. Preise sind Richtwerte. Das RolloMax-Team prüft jede Anfrage. Datenschutz",
   "start_knoepfe": [
@@ -1454,7 +1454,9 @@
   "aufnahme_fotos": "Zwei Fotos helfen, Rückfragen zu sparen: eines vom Fenster innen und eines von der Fassade außen. Die Fotos sind freiwillig.",
   "aufnahme_danke": "Danke für Ihre Angaben! Möchten Sie lieber einen Rückruf oder einen kostenlosen Preisrahmen per Mail? Sie entscheiden.",
   "aufnahme_kontaktfrage": "Wie möchten Sie die genauere Preiseinschätzung für Ihr Vorhaben erhalten?",
-  "aufnahme_zusammenfassung": "Ihre Anfrage ist bei RolloMax angekommen. Diese Angaben liegen dem Team vor:\n\n**Produkt:** {produkt}\n**Anzahl und Maße:** {masse}\n**Fotos:** {foto}\n**Postleitzahl:** {plz}\n**Gewünschter Kontakt:** {kontaktweg}\n\nDas Team meldet sich persönlich bei Ihnen und hat alle Ihre Angaben bereits vorliegen.",
+  "kontaktfrage_mail_knopf": "Per Mail",
+  "kontaktfrage_rueckruf_knopf": "Per Rückruf",
+  "aufnahme_zusammenfassung": "Ihre Anfrage ist bei RolloMax angekommen. Diese Angaben liegen dem Team vor:\n\nProdukt: {produkt}\nAnzahl und Maße: {masse}\nFotos: {foto}\nPostleitzahl: {plz}\nGewünschter Kontakt: {kontaktweg}\n\nDas Team meldet sich persönlich bei Ihnen und hat alle Ihre Angaben bereits vorliegen.",
   "foto_danke": "Danke für das Foto! Das RolloMax-Team sieht es sich gemeinsam mit Ihrer Anfrage an.",
   "foto_fehler": "Das Foto konnte nicht hochgeladen werden. Bitte versuchen Sie es mit JPG oder PNG unter 8 MB.",
   "foto_aus": "Fotos können gerade nicht hochgeladen werden. Beschreiben Sie die Situation kurz im Chat oder rufen Sie uns an: +43 1 212 2446.",
@@ -1596,7 +1598,7 @@
       }
     ]
   },
-  "aufnahme_zwischenzahl": "Für {produkt} liegt der erste Richtwert bei {richtwert}.\n\nDamit das RolloMax-Team den Preis für Ihr Vorhaben genauer einschätzen kann, fehlt noch die Postleitzahl.",
+  "aufnahme_zwischenzahl": "Für {produkt} liegt der erste Richtwert bei {richtwert}.\n\nDamit das RolloMax-Team den Preis für Ihr Vorhaben genauer einschätzen kann, fehlt noch die Postleitzahl.\n\nIn welchem Postleitzahlgebiet soll die Montage stattfinden?",
   "richtwerte": {
     "rollladen": "ab ca. 400 EUR pro Fenster",
     "raffstore": "ab ca. 600 EUR pro Fenster",
@@ -3594,6 +3596,10 @@
         return;
       }
       this._intake = { steps: buildIntakeSteps(this.variant, !!knownProdukt), index: 0, data: {}, produktLabel: '' };
+      // Reset für den Doppel-PLZ-Schutz (QA-FAIL ae14930, Fund 3): je Aufnahme neu,
+      // sonst würde eine zweite Aufnahme in derselben Sitzung den plz-Schritt fälschlich
+      // stumm schalten.
+      this._plzBereitsGefragt = false;
       if (knownProdukt) {
         this._intake.data.produkt = knownProdukt.wert;
         this._intake.produktLabel = knownProdukt.text;
@@ -3614,6 +3620,12 @@
       var questionText = TEXTE_V2['aufnahme_' + step] || '';
       if (step === 'masse' && istFlaechenProdukt(intake.data.produkt) && TEXTE_V2.aufnahme_masse_ueberdachung) {
         questionText = TEXTE_V2.aufnahme_masse_ueberdachung;
+      }
+      // Doppel-PLZ-Schutz (QA-FAIL ae14930, Fund 3): aufnahme_zwischenzahl hat die PLZ
+      // gerade erst erfragt (dritter Absatz, Text-Go ccc-1220-antwort.md) - hier nur noch
+      // das Eingabefeld zeigen, nicht den Fragetext ein zweites Mal.
+      if (step === 'plz' && this._plzBereitsGefragt) {
+        questionText = '';
       }
       this.addMessage(questionText, 'bot', { intakeStep: step });
     }
@@ -3818,6 +3830,7 @@
           .replace('{produkt}', produktLabel)
           .replace('{richtwert}', richtwert);
         this.addMessage(text, 'bot', { showContact: true });
+        this._plzBereitsGefragt = true;
       }
       this.renderIntakeStep();
     }
@@ -3856,7 +3869,7 @@
       var mailBtn = document.createElement('button');
       mailBtn.type = 'button';
       mailBtn.className = 'callback-bar-btn';
-      mailBtn.textContent = 'Per Mail';
+      mailBtn.textContent = TEXTE_V2.kontaktfrage_mail_knopf || 'Per Mail';
       mailBtn.addEventListener('click', function() {
         self.trackEvent('mail_offer_click');
         self.renderCallbackBarForm('mail_angebot');
@@ -3866,7 +3879,7 @@
       var rueckrufBtn = document.createElement('button');
       rueckrufBtn.type = 'button';
       rueckrufBtn.className = 'callback-bar-btn';
-      rueckrufBtn.textContent = 'Per Rückruf';
+      rueckrufBtn.textContent = TEXTE_V2.kontaktfrage_rueckruf_knopf || 'Per Rückruf';
       rueckrufBtn.addEventListener('click', function() {
         self.trackEvent('callback_click');
         self.renderCallbackBarForm('rueckruf');
@@ -3886,6 +3899,27 @@
       this.$callbackBar.appendChild(row);
     }
 
+    /* ── Aktueller Aufnahmestand (QA-FAIL ae14930, Fund 1, Register P261221-872d):
+       liest live aus this._intake.data, solange die Aufnahme noch läuft (z. B. Kontakt
+       über die Einzelknopf-Leiste vor der PLZ-Frage schon mit Produkt+Maße), fällt nach
+       finishIntake() auf den dort gesicherten Schnappschuss _intakeSummary zurück.
+       Sentinel 'unbekannt' (Weiß-ich-nicht-Knopf) zählt wie leer (Fund 2). ────────── */
+    aktuelleAufnahmeWerte() {
+      var roh = this._intake
+        ? {
+            produkt: this._intake.produktLabel || this._intake.data.produkt || '',
+            masse: this._intake.data.masse || '',
+            plz: this._intake.data.plz || ''
+          }
+        : (this._intakeSummary || {});
+      var ohneSentinel = function(wert) { return wert === 'unbekannt' ? '' : wert; };
+      return {
+        produkt: ohneSentinel(roh.produkt || ''),
+        masse: ohneSentinel(roh.masse || ''),
+        plz: ohneSentinel(roh.plz || '')
+      };
+    }
+
     /* ── Zusammenfassung nach erfolgreich abgeschickter Anfrage (Lead-, Mail- und
        Rückruf-Weg, CCC-Lauf 20.12.2026, Register P261221-872d): baut aus dem
        dreiteiligen TEXTE_V2.aufnahme_zusammenfassung-Block (Einleitung, Zeilen je
@@ -3896,7 +3930,7 @@
       var vorlage = TEXTE_V2.aufnahme_zusammenfassung || '';
       var bloecke = vorlage.split('\n\n');
       if (bloecke.length < 3) return '';
-      var zusammenfassung = this._intakeSummary || {};
+      var zusammenfassung = this.aktuelleAufnahmeWerte();
       var fotoAnzahl = this._uploadedFotoCount || 0;
       var fotoWert = fotoAnzahl === 1 ? '1 Foto' : (fotoAnzahl > 1 ? fotoAnzahl + ' Fotos' : '');
       var werte = {
@@ -4044,7 +4078,8 @@
           self.trackEvent('lead_captured', { source: art });
           // Zusammenfassung (CCC-Lauf 20.12.2026, Register P261221-872d): eigene
           // Bot-Nachricht im Verlauf, kontaktweg exakt wie der Knopftext in Frage 5.
-          var zusammenfassungText = self.buildAnfrageZusammenfassung(isRueckruf ? 'Per Rückruf' : 'Per Mail');
+          var kontaktwegLabel = isRueckruf ? (TEXTE_V2.kontaktfrage_rueckruf_knopf || 'Per Rückruf') : (TEXTE_V2.kontaktfrage_mail_knopf || 'Per Mail');
+          var zusammenfassungText = self.buildAnfrageZusammenfassung(kontaktwegLabel);
           if (zusammenfassungText) self.addMessage(zusammenfassungText, 'bot');
         }).catch(function() {
           submitBtn.disabled = false;
