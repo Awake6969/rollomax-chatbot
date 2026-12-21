@@ -717,6 +717,15 @@
     }
     .contact-form-submit:disabled { opacity: 0.5; cursor: not-allowed; }
 
+    /* ── Drei-Knöpfe-Leiste nach der Aufnahme (RV1-Text 5, CCC-Lauf 20.12.2026,
+       Register P261221-872d): .callback-bar-btn bleibt unveraendert (ein Knopf,
+       andere Stellen), hier nur zusaetzlich gestapelt mit Abstand. ─────────── */
+    .callback-bar-choice {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
     /* ── Foto-Vorschau mit Entfernen (Groesse: bestehende .image-preview oben) ─ */
     .image-preview-remove {
       position: absolute;
@@ -1413,8 +1422,8 @@
      tools/rollomax_widget_texte_sync.py. Nicht händisch bearbeiten,
      sonst weicht `check` ab. */
   const TEXTE_V2 = {
-  "status": "ccc",
-  "hinweis": "CCC-Lauf 29.10.2026 (output/rollomax-chat-plan2-2026-10-29/ccc-texte-chatfenster.md); Freigabe durch Raphael mit der SICHT. Schlüssel und Optionswerte (wert) sind fest. RV1-Vorschau 16.11.2026: aufnahme_start, aufnahme_masse, aufnahme_masse_ueberdachung, aufnahme_kontaktfrage (neu, aufnahme_danke bleibt wortgleich mit der UD-Wahlfrage), termin_knopf und Produkt-Knöpfe aus CCC-Lauf output/rollomax-cro-2026-11-16/vorschau/ccc-antwort-rv1.md, noch nicht freigegeben.",
+  "status": "freigegeben",
+  "hinweis": "CCC-Lauf 29.10.2026 (output/rollomax-chat-plan2-2026-10-29/ccc-texte-chatfenster.md); Freigabe durch Raphael mit der SICHT. Schlüssel und Optionswerte (wert) sind fest. RV1 20.12.2026 (output/rollomax-chat-hochleistung-2026-12-19/ccc-1220-antwort.md, Register P261221-872d, Raphael 21.12.2026 'Alles übernehmen'): aufnahme_start, aufnahme_masse_ueberdachung, aufnahme_kontaktfrage und aufnahme_zwischenzahl (dritter Absatz der PLZ-Frage entfernt, Befund Doppel-PLZ-Frage mit dem direkt folgenden plz-Schritt) neu, aufnahme_zusammenfassung neu (Bot-Nachricht nach Lead-/Mail-/Rückruf-Abschluss). termin_knopf und Produkt-Knöpfe aus RV1 16.11.2026 jetzt ebenfalls freigegeben.",
   "begruessung": "Ihren Richtpreis erfahren Sie hier ohne Anmeldung oder Kontaktdaten. RolloMax ist ein Wiener Familienbetrieb mit eigenen Monteuren und Schauraum.",
   "hinweiszeile": "Antworten kommen automatisch per KI. Preise sind Richtwerte. Das RolloMax-Team prüft jede Anfrage. Datenschutz",
   "start_knoepfe": [
@@ -1430,10 +1439,10 @@
   "mail_frage": "Das RolloMax-Team schickt Ihnen einen kostenlosen Preisrahmen und, wo möglich, den Förderbetrag per Mail. Dafür brauchen wir nur Ihren Namen und Ihre E-Mail-Adresse.",
   "mail_danke": "Danke, {vorname}! Ihre Anfragenummer lautet {lead_code}. Das RolloMax-Team schickt Ihnen innerhalb von 1 bis 2 Werktagen den Preisrahmen und gegebenenfalls Informationen zur Förderung.",
   "termin_knopf": "Termin im Schauraum",
-  "aufnahme_start": "Hier bekommen Sie eine erste Preiseinschätzung für Ihr Vorhaben. Ungefähre Angaben reichen völlig aus.",
+  "aufnahme_start": "Hier erfahren Sie, was Ihr Vorhaben ungefähr kostet. Dafür reichen schon grobe Schätzungen.",
   "aufnahme_produkt": "Worum geht es bei Ihrem Vorhaben?",
   "aufnahme_masse": "Wie viele Fenster sind es und wie groß sind sie ungefähr (Breite × Höhe)? Eine Schätzung reicht völlig.",
-  "aufnahme_masse_ueberdachung": "Wie groß soll die Fläche ungefähr werden (Breite × Tiefe)? An der Hauswand oder freistehend? Schätzen reicht.",
+  "aufnahme_masse_ueberdachung": "Wie breit und wie tief soll die Überdachung ungefähr sein? Eine Schätzung reicht völlig.\n\nSoll sie an der Hauswand befestigt werden oder frei stehen?",
   "messhilfe": "Messen Sie die Breite und Höhe der Fensteröffnung in Zentimetern. Ungefähr reicht völlig, zum Beispiel 120 cm breit und 140 cm hoch. Vor dem Auftrag werden die Maße genau geprüft.",
   "aufnahme_einbauart": "Gibt es einen Rollladenkasten und wo sitzt er? Das beeinflusst den Preis besonders stark.",
   "aufnahme_stockwerk": "In welchem Stockwerk liegen die Fenster? Das ist für die Montage wichtig.",
@@ -1444,7 +1453,8 @@
   "aufnahme_zeitwunsch": "Wann möchten Sie den Sonnenschutz ungefähr haben?",
   "aufnahme_fotos": "Zwei Fotos helfen, Rückfragen zu sparen: eines vom Fenster innen und eines von der Fassade außen. Die Fotos sind freiwillig.",
   "aufnahme_danke": "Danke für Ihre Angaben! Möchten Sie lieber einen Rückruf oder einen kostenlosen Preisrahmen per Mail? Sie entscheiden.",
-  "aufnahme_kontaktfrage": "Danke für Ihre Angaben! Wie möchten Sie den Preisrahmen von unserem Team erhalten: per Mail, per Rückruf oder bei einem Termin im Schauraum?",
+  "aufnahme_kontaktfrage": "Wie möchten Sie die genauere Preiseinschätzung für Ihr Vorhaben erhalten?",
+  "aufnahme_zusammenfassung": "Ihre Anfrage ist bei RolloMax angekommen. Diese Angaben liegen dem Team vor:\n\n**Produkt:** {produkt}\n**Anzahl und Maße:** {masse}\n**Fotos:** {foto}\n**Postleitzahl:** {plz}\n**Gewünschter Kontakt:** {kontaktweg}\n\nDas Team meldet sich persönlich bei Ihnen und hat alle Ihre Angaben bereits vorliegen.",
   "foto_danke": "Danke für das Foto! Das RolloMax-Team sieht es sich gemeinsam mit Ihrer Anfrage an.",
   "foto_fehler": "Das Foto konnte nicht hochgeladen werden. Bitte versuchen Sie es mit JPG oder PNG unter 8 MB.",
   "foto_aus": "Fotos können gerade nicht hochgeladen werden. Beschreiben Sie die Situation kurz im Chat oder rufen Sie uns an: +43 1 212 2446.",
@@ -1586,7 +1596,7 @@
       }
     ]
   },
-  "aufnahme_zwischenzahl": "Für {produkt} liegt der erste Richtwert bei {richtwert}. Mit Ihrer Postleitzahl können wir die Anfrage für den persönlichen Preisrahmen vorbereiten.",
+  "aufnahme_zwischenzahl": "Für {produkt} liegt der erste Richtwert bei {richtwert}.\n\nDamit das RolloMax-Team den Preis für Ihr Vorhaben genauer einschätzen kann, fehlt noch die Postleitzahl.",
   "richtwerte": {
     "rollladen": "ab ca. 400 EUR pro Fenster",
     "raffstore": "ab ca. 600 EUR pro Fenster",
@@ -3813,8 +3823,99 @@
     }
 
     finishIntake() {
-      this.addMessage(TEXTE_V2.aufnahme_kontaktfrage || TEXTE_V2.aufnahme_danke, 'bot', { showContact: true, showTermin: true });
+      // Schnappschuss vor dem Null-Setzen (CCC-Lauf 20.12.2026, Register P261221-872d):
+      // die Zusammenfassung nach Lead-/Mail-/Rückruf-Abschluss braucht Produkt, Maße und
+      // PLZ noch, obwohl diese Methode this._intake direkt danach leert.
+      this._intakeSummary = {
+        produkt: this._intake.produktLabel || this._intake.data.produkt || '',
+        masse: this._intake.data.masse || '',
+        plz: this._intake.data.plz || ''
+      };
+      this.addMessage(TEXTE_V2.aufnahme_kontaktfrage || TEXTE_V2.aufnahme_danke, 'bot');
+      this.showKontaktfrageKnoepfe();
       this._intake = null;
+    }
+
+    /* ── Drei-Knöpfe-Leiste nach der Aufnahme (RV1-Text 5, CCC-Lauf 20.12.2026,
+       Register P261221-872d): ersetzt an genau dieser Stelle die sonst übliche
+       showCallbackBar()-Einzelleiste ("Rückruf anfordern") durch Mail/Rückruf/Termin
+       nebeneinander, unabhängig vom bisherigen Leisten-Zustand (die Zwischenzahl-
+       Nachricht kann die Leiste schon als Einzelknopf gezeigt haben). ────────── */
+    showKontaktfrageKnoepfe() {
+      var self = this;
+      if (this.$bookingCta) this.$bookingCta.classList.remove('hidden');
+      if (!this.$callbackBar) return;
+      this._callbackBarState = 'button';
+      this._callbackBarWithTermin = true;
+      this.$callbackBar.innerHTML = '';
+      this.$callbackBar.classList.remove('hidden');
+
+      var row = document.createElement('div');
+      row.className = 'callback-bar-choice';
+
+      var mailBtn = document.createElement('button');
+      mailBtn.type = 'button';
+      mailBtn.className = 'callback-bar-btn';
+      mailBtn.textContent = 'Per Mail';
+      mailBtn.addEventListener('click', function() {
+        self.trackEvent('mail_offer_click');
+        self.renderCallbackBarForm('mail_angebot');
+      });
+      row.appendChild(mailBtn);
+
+      var rueckrufBtn = document.createElement('button');
+      rueckrufBtn.type = 'button';
+      rueckrufBtn.className = 'callback-bar-btn';
+      rueckrufBtn.textContent = 'Per Rückruf';
+      rueckrufBtn.addEventListener('click', function() {
+        self.trackEvent('callback_click');
+        self.renderCallbackBarForm('rueckruf');
+      });
+      row.appendChild(rueckrufBtn);
+
+      var terminBtn = document.createElement('button');
+      terminBtn.type = 'button';
+      terminBtn.className = 'callback-bar-btn';
+      terminBtn.textContent = TEXTE_V2.termin_knopf || 'Termin im Schauraum';
+      terminBtn.addEventListener('click', function() {
+        self.trackEvent('booking_click', { source: 'aufnahme' });
+        self.openBookingModal();
+      });
+      row.appendChild(terminBtn);
+
+      this.$callbackBar.appendChild(row);
+    }
+
+    /* ── Zusammenfassung nach erfolgreich abgeschickter Anfrage (Lead-, Mail- und
+       Rückruf-Weg, CCC-Lauf 20.12.2026, Register P261221-872d): baut aus dem
+       dreiteiligen TEXTE_V2.aufnahme_zusammenfassung-Block (Einleitung, Zeilen je
+       Platzhalter, Schluss) nur die Zeilen mit tatsächlich bekanntem Wert; kontaktweg
+       kommt vom Aufrufer (Rückruf-/Mail-Formular nennt ihn, der freie Lead-Pfad ohne
+       geführte Aufnahme meist nicht). Liefert '' wenn keine einzige Zeile Inhalt hat. ─ */
+    buildAnfrageZusammenfassung(kontaktweg) {
+      var vorlage = TEXTE_V2.aufnahme_zusammenfassung || '';
+      var bloecke = vorlage.split('\n\n');
+      if (bloecke.length < 3) return '';
+      var zusammenfassung = this._intakeSummary || {};
+      var fotoAnzahl = this._uploadedFotoCount || 0;
+      var fotoWert = fotoAnzahl === 1 ? '1 Foto' : (fotoAnzahl > 1 ? fotoAnzahl + ' Fotos' : '');
+      var werte = {
+        produkt: zusammenfassung.produkt || '',
+        masse: zusammenfassung.masse || '',
+        foto: fotoWert,
+        plz: zusammenfassung.plz || '',
+        kontaktweg: kontaktweg || ''
+      };
+      var gefuellteZeilen = [];
+      bloecke[1].split('\n').forEach(function(zeile) {
+        var treffer = zeile.match(/\{(\w+)\}/);
+        if (!treffer) { gefuellteZeilen.push(zeile); return; }
+        var wert = werte[treffer[1]];
+        if (!wert) return;
+        gefuellteZeilen.push(zeile.replace('{' + treffer[1] + '}', wert));
+      });
+      if (!gefuellteZeilen.length) return '';
+      return bloecke[0] + '\n\n' + gefuellteZeilen.join('\n') + '\n\n' + bloecke[2];
     }
 
     /* ── Rückruf-Leiste (fest unten, EIN Knopf statt Kontakt-Reihe/5 Knöpfen,
@@ -3941,6 +4042,10 @@
           self._callbackBarState = 'done';
           self.$callbackBar.innerHTML = '<div class="lead-success">' + dankeHtml + '</div>';
           self.trackEvent('lead_captured', { source: art });
+          // Zusammenfassung (CCC-Lauf 20.12.2026, Register P261221-872d): eigene
+          // Bot-Nachricht im Verlauf, kontaktweg exakt wie der Knopftext in Frage 5.
+          var zusammenfassungText = self.buildAnfrageZusammenfassung(isRueckruf ? 'Per Rückruf' : 'Per Mail');
+          if (zusammenfassungText) self.addMessage(zusammenfassungText, 'bot');
         }).catch(function() {
           submitBtn.disabled = false;
           submitBtn.textContent = 'Absenden';
@@ -3986,6 +4091,10 @@
           form.innerHTML = '<div class="lead-success">Vielen Dank! Ihre Daten wurden erfolgreich übermittelt. Wir melden uns in Kürze bei Ihnen.</div>';
           self.trackEvent('lead_captured', { source: 'chat' });
           if (self._activeContactForm === form) self._activeContactForm = null;
+          // Zusammenfassung (CCC-Lauf 20.12.2026, Register P261221-872d): Lead-Weg ohne
+          // geführte Aufnahme, kontaktweg bleibt offen, leere Zeilen fallen weg.
+          var zusammenfassungText = self.buildAnfrageZusammenfassung('');
+          if (zusammenfassungText) self.addMessage(zusammenfassungText, 'bot');
         }).catch(function() {
           submitBtn.disabled = false;
           submitBtn.textContent = 'Absenden';
@@ -4229,6 +4338,9 @@
             self.addMessage(data.analysis, 'bot', { showContact: true });
           }
           self.trackEvent('image_uploaded');
+          // Zähler für die Zusammenfassung (CCC-Lauf 20.12.2026, Register P261221-872d):
+          // nur erfolgreiche Uploads zählen, fehlgeschlagene landen im catch-Zweig unten.
+          self._uploadedFotoCount = (self._uploadedFotoCount || 0) + 1;
         })
         .catch(function(err) {
           self.hideTypingIndicator();
