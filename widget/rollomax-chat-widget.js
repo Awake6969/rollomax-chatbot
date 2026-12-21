@@ -3291,6 +3291,14 @@
         this._frageAnkerEl = el;
         this._frageAnkerNaechste = false;
       }
+      // Bot-Anker (Fund QA-Browserlauf 21.12.2026, Zwischenzahl/Text-1 werden von der
+      // synchron folgenden Bot-Nachricht weggescrollt): dieselbe Mechanik wie der
+      // Frage-Anker, nur für role 'bot' und ohne dessen Höhen-Schwelle (siehe
+      // scrollToMessageStart, der Anfang der verankerten Nachricht hat immer Vorrang).
+      if (role === 'bot' && this._botAnkerNaechste) {
+        this._botAnkerEl = el;
+        this._botAnkerNaechste = false;
+      }
       if (role === 'bot' && el) {
         this.scrollToMessageStart(el);
       } else {
@@ -3398,6 +3406,13 @@
         if (vorher && vorher === self._frageAnkerEl) {
           self._frageAnkerEl = null;
           if (vorher.getBoundingClientRect().height <= area.clientHeight * 0.5) anker = vorher;
+        } else if (vorher && vorher === self._botAnkerEl) {
+          // Anfang der vorigen Bot-Nachricht hat immer Vorrang (aufnahme_start -> Produktfrage,
+          // aufnahme_zwischenzahl -> plz-Feld): anders als beim Frage-Anker keine Höhen-Schwelle,
+          // sonst würde die (oft dreiabsätzige) Zwischenzahl-Nachricht die Bedingung reißen und
+          // genau der Fall zurückkommen, den dieser Anker beheben soll.
+          self._botAnkerEl = null;
+          anker = vorher;
         }
         var start = anker.getBoundingClientRect().top - area.getBoundingClientRect().top + area.scrollTop;
         // 12px Luft über der verankerten Frage, sonst klebt sie an der Kopfzeile (design-auge 20.12.).
@@ -3613,7 +3628,11 @@
         this._intake.data.produkt = knownProdukt.wert;
         this._intake.produktLabel = knownProdukt.text;
       }
+      // Bot-Anker (QA-Browserlauf 21.12.2026): renderIntakeStep() haengt die Produkt-Frage
+      // synchron direkt danach an; ohne Anker scrollt der Start-Text (Text 1) weg.
+      this._botAnkerNaechste = true;
       this.addMessage(TEXTE_V2.aufnahme_start, 'bot');
+      this._botAnkerNaechste = false;
       this.renderIntakeStep();
     }
 
@@ -3838,7 +3857,11 @@
         var text = (TEXTE_V2.aufnahme_zwischenzahl || '')
           .replace('{produkt}', produktLabel)
           .replace('{richtwert}', richtwert);
+        // Bot-Anker (QA-Browserlauf 21.12.2026): renderIntakeStep() haengt den plz-Schritt
+        // synchron direkt danach an; ohne Anker scrollt die Zwischenzahl-Nachricht weg.
+        this._botAnkerNaechste = true;
         this.addMessage(text, 'bot', { showContact: true });
+        this._botAnkerNaechste = false;
         this._plzBereitsGefragt = true;
       }
       this.renderIntakeStep();
