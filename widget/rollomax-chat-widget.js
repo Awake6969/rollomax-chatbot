@@ -3215,24 +3215,33 @@
       div.className = 'message ' + msg.role;
       div.setAttribute('data-message-id', msg.id);
 
-      // Use formatMarkdown for bot messages, escapeHtml for user messages
-      var formattedText = msg.role === 'bot' ? this.formatMarkdown(msg.text) : this.escapeHtml(msg.text);
-      var contentHTML = '<div class="message-content">' + formattedText + '</div>';
-      // KI-Hinweis steht einmal im Kopf (ki-badge) und dauerhaft in der Hinweiszeile; keine Marke je
-      // Antwort mehr (Raphael 31.10.2026, Art. 50 Abs. 1 AI Act verlangt Hinweis beim ersten Kontakt).
-      var metaHTML = '<div class="message-meta">';
-      metaHTML +='<span class="message-time">' + this.formatTime(msg.time) + '</span>';
-      metaHTML += '</div>';
-
-      // Daumen nur unter freien KI-Antworten, nicht unter Aufnahme-Formularfragen
-      // (iPhone-E2E 29.10.2026: Bewertung einer Pflichtfrage ergibt keinen Sinn).
-      // Formular-Fragen und der "weitere Angaben"-Knopf (Task 9) ebenso wenig.
+      // Leerer Fragetext (Doppel-PLZ-Schutz, _plzBereitsGefragt): keine eigene Bot-Blase
+      // rendern, nur die angehängte Karte (z. B. der plz-Schritt) unter der vorigen
+      // Nachricht zeigen (QA-FAIL widget-ccc-texte-1221b, .message-content hat sonst
+      // immer Innenabstand und Bot-Hintergrund, auch ganz ohne Inhalt). ─────────────
+      var hatText = !!(msg.text && String(msg.text).trim());
+      var contentHTML = '';
+      var metaHTML = '';
       var feedbackHTML = '';
-      if (msg.role === 'bot' && !(msg.extras && (msg.extras.intakeStep || msg.extras.formularStep || msg.extras.formularWeitere))) {
-        feedbackHTML = '<div class="message-feedback" data-message-id="' + msg.id + '">' +
-          '<button class="feedback-btn" data-rating="up" aria-label="Hilfreich">' + ICON_THUMB_UP + '</button>' +
-          '<button class="feedback-btn" data-rating="down" aria-label="Nicht hilfreich">' + ICON_THUMB_DOWN + '</button>' +
-          '</div>';
+      if (hatText) {
+        // Use formatMarkdown for bot messages, escapeHtml for user messages
+        var formattedText = msg.role === 'bot' ? this.formatMarkdown(msg.text) : this.escapeHtml(msg.text);
+        contentHTML = '<div class="message-content">' + formattedText + '</div>';
+        // KI-Hinweis steht einmal im Kopf (ki-badge) und dauerhaft in der Hinweiszeile; keine Marke je
+        // Antwort mehr (Raphael 31.10.2026, Art. 50 Abs. 1 AI Act verlangt Hinweis beim ersten Kontakt).
+        metaHTML = '<div class="message-meta">';
+        metaHTML +='<span class="message-time">' + this.formatTime(msg.time) + '</span>';
+        metaHTML += '</div>';
+
+        // Daumen nur unter freien KI-Antworten, nicht unter Aufnahme-Formularfragen
+        // (iPhone-E2E 29.10.2026: Bewertung einer Pflichtfrage ergibt keinen Sinn).
+        // Formular-Fragen und der "weitere Angaben"-Knopf (Task 9) ebenso wenig.
+        if (msg.role === 'bot' && !(msg.extras && (msg.extras.intakeStep || msg.extras.formularStep || msg.extras.formularWeitere))) {
+          feedbackHTML = '<div class="message-feedback" data-message-id="' + msg.id + '">' +
+            '<button class="feedback-btn" data-rating="up" aria-label="Hilfreich">' + ICON_THUMB_UP + '</button>' +
+            '<button class="feedback-btn" data-rating="down" aria-label="Nicht hilfreich">' + ICON_THUMB_DOWN + '</button>' +
+            '</div>';
+        }
       }
 
       div.innerHTML = contentHTML + metaHTML + feedbackHTML;
