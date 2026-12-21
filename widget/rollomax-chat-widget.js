@@ -89,7 +89,7 @@
       justify-content: space-between;
       gap: 10px;
       padding: 10px 14px;
-      background: linear-gradient(135deg, #e41915, #b8120d);
+      background: linear-gradient(135deg, var(--accent), var(--accent-hover));
       color: #fff;
     }
     :host([data-mode="inline"]) .booking-cta.hidden { display: none; }
@@ -107,7 +107,7 @@
       border: none;
       border-radius: 11px;
       background: #fff;
-      color: #e41915;
+      color: var(--accent);
       font-family: var(--font-body);
       font-weight: 700;
       font-size: 13px;
@@ -649,7 +649,7 @@
       min-height: 48px;
       border: none;
       border-radius: 12px;
-      background: #e41915;
+      background: var(--accent);
       color: #fff;
       font-size: 15px;
       font-weight: 700;
@@ -657,7 +657,7 @@
       cursor: pointer;
     }
     @media (hover: hover) {
-      .callback-bar-btn:hover { background: #c2110d; }
+      .callback-bar-btn:hover { background: var(--accent-hover); }
     }
     .callback-bar-links {
       display: flex;
@@ -1393,6 +1393,27 @@
     }
     .config-back { background: #F5F5F5; border: none; color: var(--primary); }
     .config-next { background: var(--accent); border: none; color: #fff; }
+
+    /* ── Handy-Tippflächen (≤480px, Register P261220-7d8d, Design-Bau optik-1221):
+       Start-, Aufnahme- und Kontaktfrage-Knöpfe samt ihrer Eingabefelder auf 48px
+       Mindesthöhe und 16px Schrift (kein iOS-Autozoom bei Fokus); der Abstand lag
+       mit 8px gap in den jeweiligen Reihen schon vorher darüber. Foto-Knopf
+       (.upload-btn) und Senden-Knopf (.send-btn) bleiben runde 44px-Icon-Knöpfe,
+       das sind bestehende Prüfpunkte. ───────────────────────────────────────── */
+    @media (max-width: 480px) {
+      .start-chip,
+      .intake-option-btn,
+      .intake-freitext-btn,
+      .intake-skip-btn,
+      .contact-form-submit {
+        min-height: 48px;
+      }
+      .intake-freitext input,
+      .contact-form input {
+        min-height: 48px;
+        font-size: 16px;
+      }
+    }
 
     /* ── Utility ────────────────────────────────────────────────────── */
     .hidden { display: none !important; }
