@@ -567,7 +567,7 @@
     .intake-freitext {
       display: flex;
       gap: 8px;
-      padding: 4px 16px 14px;
+      padding: 4px 16px 8px;
       align-items: center;
     }
     .intake-freitext input {
@@ -597,6 +597,14 @@
       cursor: pointer;
     }
     .intake-freitext-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    /* Reihenfolge am Handy (Text-Go 21.12.2026): "Weiter" steht als eigene Zeile unter
+       Eingabefeld und Grund, nicht mehr neben dem Feld. */
+    .intake-freitext-btn-block {
+      display: block;
+      width: calc(100% - 32px);
+      margin: 0 16px 10px;
+      text-align: center;
+    }
     .intake-skip-btn {
       border: none;
       background: none;
@@ -608,6 +616,44 @@
       min-height: 44px;
     }
     .intake-skip-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    /* Feld-Beschriftung über dem Freitext-Feld (Raphael 21.12.2026): mindestens 15px,
+       eigener Block über dem Eingabefeld, Grundzeile optional kleiner darunter. */
+    .intake-feld-label {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--primary);
+      padding: 4px 16px 2px;
+    }
+    .intake-feld-grund {
+      font-size: 13px;
+      color: #777;
+      line-height: 1.45;
+      padding: 0 16px 6px;
+      margin: 0;
+    }
+    .foto-statt-masse-hinweis {
+      font-size: 13.5px;
+      color: #555;
+      line-height: 1.5;
+      padding: 0 16px 4px;
+      margin: 0;
+    }
+    .foto-statt-masse-knopf {
+      border: 1.5px solid #DDD;
+      background: #fff;
+      color: var(--primary);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 14.5px;
+      font-family: var(--font-body);
+      cursor: pointer;
+      min-height: 44px;
+      margin: 0 16px 10px;
+    }
+    @media (hover: hover) {
+      .foto-statt-masse-knopf:hover { border-color: var(--accent); background: #FFF8F0; }
+    }
     .messhilfe-details {
       padding: 0 16px 10px;
     }
@@ -1423,7 +1469,7 @@
      sonst weicht `check` ab. */
   const TEXTE_V2 = {
   "status": "freigegeben",
-  "hinweis": "CCC-Lauf 29.10.2026 (output/rollomax-chat-plan2-2026-10-29/ccc-texte-chatfenster.md); Freigabe durch Raphael mit der SICHT. Schlüssel und Optionswerte (wert) sind fest. RV1 20.12.2026 (output/rollomax-chat-hochleistung-2026-12-19/ccc-1220-antwort.md, Register P261221-872d, Raphael 21.12.2026 'Alles übernehmen'): aufnahme_start, aufnahme_masse_ueberdachung, aufnahme_kontaktfrage neu, aufnahme_zwischenzahl mit allen drei Absätzen aus dem Text-Go (Doppel-PLZ-Frage gegenüber dem plz-Schritt löst stattdessen _plzBereitsGefragt in renderIntakeStep/maybeShowZwischenzahl, Fund QA-FAIL ae14930). aufnahme_zusammenfassung neu (Bot-Nachricht nach Lead-/Mail-/Rückruf-Abschluss, ohne Fettung, Werte live aus this._intake bzw. Schnappschuss), kontaktfrage_mail_knopf/kontaktfrage_rueckruf_knopf neu (Knopftexte aus TEXTE_V2 statt Literal). termin_knopf und Produkt-Knöpfe aus RV1 16.11.2026 jetzt ebenfalls freigegeben.",
+  "hinweis": "CCC-Lauf 29.10.2026 (output/rollomax-chat-plan2-2026-10-29/ccc-texte-chatfenster.md); Freigabe durch Raphael mit der SICHT. Schlüssel und Optionswerte (wert) sind fest. RV1 20.12.2026 (output/rollomax-chat-hochleistung-2026-12-19/ccc-1220-antwort.md, Register P261221-872d, Raphael 21.12.2026 'Alles übernehmen'): aufnahme_start, aufnahme_masse_ueberdachung, aufnahme_kontaktfrage neu, kontaktfrage_mail_knopf/kontaktfrage_rueckruf_knopf neu (Knopftexte aus TEXTE_V2 statt Literal). termin_knopf und Produkt-Knöpfe aus RV1 16.11.2026 jetzt ebenfalls freigegeben. Feldtexte-Text-Go 21.12.2026 (output/rollomax-chat-hochleistung-2026-12-19/text-go-1221-feldtexte.md, Wortlaut aus ccc-1221-feldtexte-antwort.md, Raphael 'Alles inkl. Knöpfe'): feld_masse_label/feld_masse_ueberdachung_label/feld_plz_label, feld_masse_grund/feld_plz_grund, feld_masse_beispiel/feld_masse_ueberdachung_beispiel/feld_plz_beispiel, feld_ueberspringen_masse/feld_ueberspringen_plz (ersetzt das einzelne feld_ueberspringen), foto_statt_masse_hinweis/foto_statt_masse_knopf (Fenster) und foto_statt_masse_hinweis_ueberdachung/foto_statt_masse_knopf_ueberdachung (Überdachung/Markise) jetzt mit freigegebenem Wortlaut. aufnahme_zwischenzahl erster Absatz neu ('Ein erster Richtwert für {produkt}: {richtwert}.', Absatz 2 laut 'Vollständiger Wortlaut' im Text-Go jetzt EIN zusammengezogener Satz statt zwei getrennter Absätze - das Objekt bleibt dieselbe Bot-Nachricht, _plzBereitsGefragt bleibt unverändert, weil es nicht nach Absätzen splittet). aufnahme_masse_ueberdachung nur noch der erste Absatz, die Befestigungsfrage ist jetzt der eigene Schritt aufnahme_befestigung mit optionen.befestigung (hauswand/freistehend).",
   "begruessung": "Ihren Richtpreis erfahren Sie hier ohne Anmeldung oder Kontaktdaten. RolloMax ist ein Wiener Familienbetrieb mit eigenen Monteuren und Schauraum.",
   "hinweiszeile": "Antworten kommen automatisch per KI. Preise sind Richtwerte. Das RolloMax-Team prüft jede Anfrage. Datenschutz",
   "start_knoepfe": [
@@ -1442,8 +1488,19 @@
   "aufnahme_start": "Hier erfahren Sie, was Ihr Vorhaben ungefähr kostet. Dafür reichen schon grobe Schätzungen.",
   "aufnahme_produkt": "Worum geht es bei Ihrem Vorhaben?",
   "aufnahme_masse": "Wie viele Fenster sind es und wie groß sind sie ungefähr (Breite × Höhe)? Eine Schätzung reicht völlig.",
-  "aufnahme_masse_ueberdachung": "Wie breit und wie tief soll die Überdachung ungefähr sein? Eine Schätzung reicht völlig.\n\nSoll sie an der Hauswand befestigt werden oder frei stehen?",
+  "aufnahme_masse_ueberdachung": "Wie breit und wie tief soll die Überdachung ungefähr sein? Eine Schätzung reicht völlig.",
+  "aufnahme_befestigung": "Soll sie an der Hauswand befestigt werden oder frei stehen?",
   "messhilfe": "Messen Sie die Breite und Höhe der Fensteröffnung in Zentimetern. Ungefähr reicht völlig, zum Beispiel 120 cm breit und 140 cm hoch. Vor dem Auftrag werden die Maße genau geprüft.",
+  "feld_masse_label": "Anzahl und Größe der Fenster",
+  "feld_masse_ueberdachung_label": "Breite und Tiefe",
+  "feld_masse_grund": "Für den ersten Richtwert reicht eine Schätzung.",
+  "feld_masse_beispiel": "z. B. 3 Fenster, je 120 × 140 cm",
+  "feld_masse_ueberdachung_beispiel": "z. B. 6 × 3,5 m",
+  "feld_plz_label": "Postleitzahl des Montageorts",
+  "feld_plz_grund": "So kann das Team den Preis genauer einschätzen.",
+  "feld_plz_beispiel": "z. B. 1190",
+  "feld_ueberspringen_masse": "Maße weiß ich nicht",
+  "feld_ueberspringen_plz": "Ohne Postleitzahl weiter",
   "aufnahme_einbauart": "Gibt es einen Rollladenkasten und wo sitzt er? Das beeinflusst den Preis besonders stark.",
   "aufnahme_stockwerk": "In welchem Stockwerk liegen die Fenster? Das ist für die Montage wichtig.",
   "aufnahme_antrieb": "Lieber Gurt, Kurbel oder bequem per Motor bedienen?",
@@ -1460,6 +1517,10 @@
   "foto_danke": "Danke für das Foto! Das RolloMax-Team sieht es sich gemeinsam mit Ihrer Anfrage an.",
   "foto_fehler": "Das Foto konnte nicht hochgeladen werden. Bitte versuchen Sie es mit JPG oder PNG unter 8 MB.",
   "foto_aus": "Fotos können gerade nicht hochgeladen werden. Beschreiben Sie die Situation kurz im Chat oder rufen Sie uns an: +43 1 212 2446.",
+  "foto_statt_masse_hinweis": "Ein Foto vom Fenster reicht auch. Das Team schätzt daraus die Maße.",
+  "foto_statt_masse_knopf": "Foto vom Fenster hochladen",
+  "foto_statt_masse_hinweis_ueberdachung": "Ein Terrassenfoto reicht auch. Das Team schätzt daraus die Maße.",
+  "foto_statt_masse_knopf_ueberdachung": "Foto der Terrasse hochladen",
   "datenschutz_satz": "Für automatische Antworten verarbeitet Anthropic Ireland, Limited, Dublin, Irland, als Auftragsverarbeiter Gesprächstexte ohne Namen, Telefonnummern, E-Mail-Adressen und Postleitzahl, auch in den USA auf Grundlage von EU-Standardvertragsklauseln. Anthropic speichert sie höchstens 30 Tage und nutzt sie nicht zum Training. Fotos, Postleitzahl, Eigentum oder Miete und Kontaktdaten erhält Anthropic nie. Fotos, Projektangaben und Gespräche liegen beim Chat-Dienstleister und werden nach 90 Tagen gelöscht.",
   "teaser_handy": "Was kostet Sonnenschutz für Ihre Fenster?",
   "optionen": {
@@ -1596,9 +1657,19 @@
         "wert": "spaeter",
         "text": "Später"
       }
+    ],
+    "befestigung": [
+      {
+        "wert": "hauswand",
+        "text": "An der Hauswand"
+      },
+      {
+        "wert": "freistehend",
+        "text": "Freistehend"
+      }
     ]
   },
-  "aufnahme_zwischenzahl": "Für {produkt} liegt der erste Richtwert bei {richtwert}.\n\nDamit das RolloMax-Team den Preis für Ihr Vorhaben genauer einschätzen kann, fehlt noch die Postleitzahl.\n\nIn welchem Postleitzahlgebiet soll die Montage stattfinden?",
+  "aufnahme_zwischenzahl": "Ein erster Richtwert für {produkt}: {richtwert}.\n\nDamit das RolloMax-Team den Preis für Ihr Vorhaben genauer einschätzen kann, fehlt noch die Postleitzahl. In welchem Postleitzahlgebiet soll die Montage stattfinden?",
   "richtwerte": {
     "rollladen": "ab ca. 400 EUR pro Fenster",
     "raffstore": "ab ca. 600 EUR pro Fenster",
@@ -2270,14 +2341,22 @@
   }
 
   /* ── Reihenfolge der Aufnahme-Fragen je Variante (Bass-Antwort Block 4) ─
-     skipProdukt (F3a): Produkt ist aus dem Startknopf schon klar, Frage entfällt. */
-  function buildIntakeSteps(variant, skipProdukt) {
+     skipProdukt (F3a): Produkt ist aus dem Startknopf schon klar, Frage entfällt.
+     knownProduktWert (Raphael 21.12.2026, Text-Go ccc-1221-feldtexte-antwort.md): nur
+     bekannt, wenn skipProdukt true ist (Startknopf/Seitenkontext/startAufnahme). Bei
+     Flächenprodukten hängt sie den eigenen Befestigungs-Schritt direkt nach "masse" an;
+     ist das Produkt erst aus der Produkt-Frage bekannt, übernimmt answerIntakeStep()
+     dieselbe Ergänzung nachträglich (siehe dort). */
+  function buildIntakeSteps(variant, skipProdukt, knownProduktWert) {
     // RV1 16.11.2026 (Entwurf 4.1 A): 1 Worum geht es, 2 Wie groß, 3 Wo; die Kontaktfrage
     // (aufnahme_danke mit Mail, Rückruf, Schauraum-Termin) ist Frage 4. Einbauart, Stockwerk,
     // Fassade, Antrieb, Fotos, Eigentum und Zeitwunsch fragt das Team beim Preisrahmen nach.
     var steps = ['produkt', 'masse', 'plz'];
     if (skipProdukt) {
       steps = steps.filter(function(s) { return s !== 'produkt'; });
+      if (istFlaechenProdukt(knownProduktWert)) {
+        steps.splice(steps.indexOf('masse') + 1, 0, 'befestigung');
+      }
     }
     return steps;
   }
@@ -2318,6 +2397,128 @@
       if (path.indexOf(UD_PATH_PREFIXES[i]) === 0) return true;
     }
     return false;
+  }
+
+  /* ── Seitenkontext (Raphael 21.12.2026): Produkt aus dem Seitenpfad ableiten,
+     damit die Aufnahme den Schritt "Worum geht es?" überspringt, wenn die Seite
+     das Produkt schon eindeutig zeigt. Tabelle aus App.tsx-Routen und
+     public/sitemap.xml (wt-rollomax-chat-einstieg-1219, Stand 21.12.2026); volle
+     Begründung je Seite in
+     output/rollomax-chat-hochleistung-2026-12-19/seitenkontext-1221/zuordnung.md.
+     Seiten mit uneindeutigem Produkt (Sichtschutz, Textilrollos, Fenster, Türen,
+     Rolltore, Carport, aussenbeschattung-Kategorie u.a.) bleiben bewusst ohne
+     Eintrag, dort fragt die Aufnahme wie bisher. Überdachung/Pergola läuft NICHT
+     über diese Tabelle, sondern über das schon vorhandene isUdPage() oben (eine
+     Quelle statt zwei Listen). ── */
+  var SEITENKONTEXT_PRODUKT_PFADE = {
+    // Innenbeschattung (Rollo, Plissee, Duette, Jalousie, Holz- und Vertikaljalousie)
+    '/produkte/innenbeschattung': 'innen',
+    '/produkt/rollo': 'innen',
+    '/produkt/plissee': 'innen',
+    '/produkt/duette': 'innen',
+    '/produkt/jalousie': 'innen',
+    '/produkt/holzjalousie': 'innen',
+    '/produkt/vertikaljalousie': 'innen',
+    // Rollläden
+    '/produkt/rolllaeden': 'rollladen',
+    '/produkt/solar-rolllaeden': 'rollladen',
+    '/rolllaeden-wien': 'rollladen',
+    // Raffstoren / Außenjalousien
+    '/produkt/aussenjalousien': 'raffstore',
+    '/aussenjalousien-raffstore-wien': 'raffstore',
+    // Markisen (inkl. Wintergarten-/Aufglas-/Unterglasmarkisen, Produktname nennt
+    // "Markise" schon selbst)
+    '/produkte/markisen': 'markise',
+    '/produkte/markisen/kollektion': 'markise',
+    '/produkte/markisen/wintergarten': 'markise',
+    '/produkt/gelenkarmmarkisen': 'markise',
+    '/produkt/gelenkarm-markise-g60': 'markise',
+    '/produkt/huelsen-markise-h60': 'markise',
+    '/produkt/kassetten-markise-terrea-k580': 'markise',
+    '/produkt/kassetten-markise-terrea-k50': 'markise',
+    '/produkt/kassetten-markise-terrea-k60': 'markise',
+    '/produkt/kassetten-markise-terrea-k70': 'markise',
+    '/produkt/kassettenmarkisen': 'markise',
+    '/produkt/markise-palladio': 'markise',
+    '/produkt/wintergartenmarkisen': 'markise',
+    '/produkt/aufglasmarkise-w20': 'markise',
+    '/produkt/aufglasmarkise-warema-climara-w19': 'markise',
+    '/produkt/unterglasmarkise-warema-climara-w10': 'markise',
+    '/produkt/unterglasmarkise-warema-climara-w9': 'markise',
+    '/markisen-wien': 'markise',
+    '/ratgeber/markise-kaufen-wien': 'markise'
+  };
+
+  /* Kategorie-Slugs der dynamischen Route /produkte/:category (categoryConfig.ts) -
+     nur die eindeutigen; aussenbeschattung (Rollladen oder Raffstore?), insektenschutz
+     (kein Options-Wert in optionen.produkt) und rund-ums-haus (Fenster/Türen/Rolltore/
+     Carport gemischt) bleiben ohne Produkt. */
+  var SEITENKONTEXT_KATEGORIE_PRODUKT = {
+    'innenbeschattung': 'innen',
+    'markisen': 'markise',
+    'ueberdachungen': 'ueberdachung'
+  };
+
+  function produktAusPfad(pathname) {
+    var path = String(pathname || '').replace(/\/+$/, '') || '/';
+    if (isUdPage(path)) return 'ueberdachung';
+    if (SEITENKONTEXT_PRODUKT_PFADE[path]) return SEITENKONTEXT_PRODUKT_PFADE[path];
+    var kategorieMatch = path.match(/^\/produkte\/([a-z-]+)$/);
+    if (kategorieMatch && SEITENKONTEXT_KATEGORIE_PRODUKT[kategorieMatch[1]]) {
+      return SEITENKONTEXT_KATEGORIE_PRODUKT[kategorieMatch[1]];
+    }
+    return null;
+  }
+
+  /* ── Anzeigen-Suchbegriff (utm_term/rm_kw, Raphael 21.12.2026): zweiter, schwächerer
+     Produkt-Hinweis, nur wenn die Seite selbst keins liefert (Startseite, Kategorie-
+     Mix, Produktübersicht). Einfache Schlüsselwort-Tabelle, keine Anzeige im Chat. ── */
+  var SUCHBEGRIFF_PRODUKT_MUSTER = [
+    { muster: /rollladen|rolladen|rollo\b/i, wert: 'rollladen' },
+    { muster: /raffstore|außenjalousie|aussenjalousie/i, wert: 'raffstore' },
+    { muster: /markise/i, wert: 'markise' },
+    { muster: /pergola|lamellendach|terrassendach|carport|überdachung|ueberdachung/i, wert: 'ueberdachung' },
+    { muster: /plissee|duette|innenjalousie|lamellenvorhang/i, wert: 'innen' }
+  ];
+
+  function produktAusSuchbegriff(begriff) {
+    var text = String(begriff || '');
+    if (!text) return null;
+    for (var i = 0; i < SUCHBEGRIFF_PRODUKT_MUSTER.length; i++) {
+      if (SUCHBEGRIFF_PRODUKT_MUSTER[i].muster.test(text)) return SUCHBEGRIFF_PRODUKT_MUSTER[i].wert;
+    }
+    return null;
+  }
+
+  /* Seite gewinnt immer vor dem Suchbegriff (schwächeres Signal, Anzeigen-Keyword
+     kann mehrdeutig sein, z. B. "Sonnenschutz"). */
+  function ermittleSeitenkontextProdukt(pathname, suchbegriff) {
+    return produktAusPfad(pathname) || produktAusSuchbegriff(suchbegriff);
+  }
+
+  /* utm_term/rm_kw einmal je Sitzung sichern: sessionStorage statt Re-Parse bei jedem
+     Aufruf, geclippt auf 80 Zeichen (gleiche Grenze wie chat_intake-Felder,
+     tools/rollomax_chat_intake_workflow.py MAX_FIELD_LEN). Idempotent: ein zweiter
+     Aufruf in derselben Sitzung überschreibt nichts mehr. */
+  var SUCHBEGRIFF_SESSION_KEY = 'rollomax_suchbegriff';
+  function erfasseSuchbegriffAusUrl() {
+    if (sessionStorage.getItem(SUCHBEGRIFF_SESSION_KEY) !== null) return;
+    var params = new URLSearchParams(window.location.search || '');
+    var begriff = params.get('utm_term') || params.get('rm_kw') || '';
+    sessionStorage.setItem(SUCHBEGRIFF_SESSION_KEY, String(begriff).slice(0, 80));
+  }
+  function getSuchbegriff() {
+    return sessionStorage.getItem(SUCHBEGRIFF_SESSION_KEY) || '';
+  }
+
+  /* Options-Objekt {wert, text} aus TEXTE_V2.optionen.produkt zu einem bekannten
+     Produkt-Wert (Gegenstück zu produktFromStartKnopf, das den Knopftext matcht). */
+  function produktOptionByWert(wert) {
+    var options = (TEXTE_V2.optionen && TEXTE_V2.optionen.produkt) || [];
+    for (var i = 0; i < options.length; i++) {
+      if (options[i].wert === wert) return options[i];
+    }
+    return null;
   }
 
   const ERROR_MSG = 'Verbindungsfehler. Bitte versuchen Sie es später erneut oder kontaktieren Sie uns unter +43 (0) 1 21 22 446.';
@@ -2732,6 +2933,9 @@
       this.bindEvents();
       this.ensureSession();
       this.bindViewportKeyboardFix();
+      // Anzeigen-Suchbegriff (utm_term/rm_kw) einmal je Sitzung sichern (Raphael 21.12.2026),
+      // Fallback für die Produktzuordnung, falls die Seite selbst keine liefert.
+      erfasseSuchbegriffAusUrl();
 
       if (this.mode === 'inline') {
         this.showChat();
@@ -3591,7 +3795,20 @@
       this.$suggestedActions.classList.add('hidden');
       this.trackEvent('quick_reply', { value: (quelle ? quelle + ':' : '') + text });
       var knownProdukt = produktFromStartKnopf(text);
-      if (text === texts[0] || knownProdukt) {
+      // Hauptstartknopf (texts[0], "Preis für meine Fenster"): ohne explizites Produkt
+      // aus dem Knopftext selbst übernimmt der Seitenkontext (Raphael 21.12.2026,
+      // Ausnahme: eine Produktkarte mit explizitem Produkt gewinnt immer, siehe oben).
+      // Andere Startknöpfe (z. B. "Förderung") bleiben unberührt und laufen weiter über
+      // handleSend, auch wenn die Seite zufällig ein Produkt zeigt.
+      var istHauptStartKnopf = (text === texts[0]);
+      if (!knownProdukt && istHauptStartKnopf) {
+        var seitenWert = ermittleSeitenkontextProdukt(window.location.pathname, getSuchbegriff());
+        if (seitenWert) {
+          knownProdukt = produktOptionByWert(seitenWert);
+          if (knownProdukt) this.trackEvent('seitenkontext_start', { step: 'seitenkontext_start', value: seitenWert });
+        }
+      }
+      if (istHauptStartKnopf || knownProdukt) {
         this.startIntake(knownProdukt);
       } else {
         this.handleSend(text, 'quick_reply');
@@ -3611,6 +3828,24 @@
       return ok;
     }
 
+    /* ── window.RolloMaxChat.startAufnahme(produktKey) (Raphael 21.12.2026): öffnet
+       den Chat und startet die Aufnahme direkt, unabhängig von den Startknöpfen. Reihen-
+       folge: explizit übergebener produktKey > Seitenkontext/Suchbegriff > normale
+       Produkt-Frage. ── */
+    apiStartAufnahme(produktKey) {
+      this.apiOpen();
+      this._frageAnkerNaechste = true;
+      var knownProdukt = produktKey ? produktOptionByWert(String(produktKey)) : null;
+      if (!knownProdukt) {
+        var seitenWert = ermittleSeitenkontextProdukt(window.location.pathname, getSuchbegriff());
+        if (seitenWert) knownProdukt = produktOptionByWert(seitenWert);
+      }
+      if (knownProdukt) this.trackEvent('seitenkontext_start', { step: 'seitenkontext_start', value: knownProdukt.wert });
+      this.startIntake(knownProdukt);
+      this._frageAnkerNaechste = false;
+      return true;
+    }
+
     /* ── Aufnahme (Plan 2 Task 5, Reihenfolge aus Bass-Antwort Block 4) ──
        F3a: knownProdukt ({wert, text}) kommt vom Startknopf (z. B. "Markise")
        und ueberspringt die Produkt-Frage, die sonst immer gestellt wurde. ── */
@@ -3619,7 +3854,7 @@
         this.handleSend(knownProdukt ? knownProdukt.text : TEXTE_V2.start_knoepfe[0], 'quick_reply');
         return;
       }
-      this._intake = { steps: buildIntakeSteps(this.variant, !!knownProdukt), index: 0, data: {}, produktLabel: '' };
+      this._intake = { steps: buildIntakeSteps(this.variant, !!knownProdukt, knownProdukt && knownProdukt.wert), index: 0, data: {}, produktLabel: '' };
       // Reset für den Doppel-PLZ-Schutz (QA-FAIL ae14930, Fund 3): je Aufnahme neu,
       // sonst würde eine zweite Aufnahme in derselben Sitzung den plz-Schritt fälschlich
       // stumm schalten.
@@ -3742,17 +3977,61 @@
       }
 
       // Freitext-Schritte (anzahl+masse zusammen, plz) mit "Weiß ich nicht"-Ausweg
+      var istFlaechenEingabe = !!(intake && intake.data && (intake.data.produkt === 'ueberdachung' || intake.data.produkt === 'markise'));
+
+      // Feld-Beschriftung (Raphael 21.12.2026): eigenes <label for> über dem Feld, darunter
+      // optional eine Grundzeile; Platzhalter und Überspringen-Link mit Rückfall auf den
+      // bisherigen Literal-Text, solange CCC noch keinen Wortlaut freigegeben hat.
+      this._intakeFeldSeq = (this._intakeFeldSeq || 0) + 1;
+      var feldId = 'rm-intake-feld-' + this._intakeFeldSeq;
+      var labelSchluessel = step === 'plz' ? 'feld_plz_label'
+        : istFlaechenEingabe ? 'feld_masse_ueberdachung_label' : 'feld_masse_label';
+      var labelText = TEXTE_V2[labelSchluessel] || '';
+      if (labelText) {
+        var labelEl = document.createElement('label');
+        labelEl.className = 'intake-feld-label';
+        labelEl.setAttribute('for', feldId);
+        labelEl.textContent = labelText;
+        wrap.appendChild(labelEl);
+      }
+      var grundSchluessel = step === 'plz' ? 'feld_plz_grund' : 'feld_masse_grund';
+      var grundText = TEXTE_V2[grundSchluessel] || '';
+      var grundId = feldId + '-grund';
+
+      // Reihenfolge am Handy (Text-Go 21.12.2026, Empfehlung ccc-1221-feldtexte-antwort.md):
+      // Beschriftung, Eingabefeld mit Beispiel, Grund, Weiter, [nur masse] Fotohinweis,
+      // Foto hochladen, Überspringen. Die Beschriftung ist schon oben angehängt, Grund
+      // folgt erst nach dem Eingabefeld (Reihenfolge 2 vor 3).
       var freiWrap = document.createElement('div');
       freiWrap.className = 'intake-freitext';
       var input = document.createElement('input');
       input.type = 'text';
-      input.placeholder = step === 'plz' ? 'z. B. 1190'
-        : (intake && intake.data && (intake.data.produkt === 'ueberdachung' || intake.data.produkt === 'markise')) ? 'z. B. 6 × 3,5 m'
+      input.id = feldId;
+      if (labelText) input.setAttribute('aria-label', labelText);
+      if (grundText) input.setAttribute('aria-describedby', grundId);
+      var placeholderSchluessel = step === 'plz' ? 'feld_plz_beispiel'
+        : istFlaechenEingabe ? 'feld_masse_ueberdachung_beispiel' : 'feld_masse_beispiel';
+      var placeholderFallback = step === 'plz' ? 'z. B. 1190'
+        : istFlaechenEingabe ? 'z. B. 6 × 3,5 m'
         : 'z. B. 3 Stück, ca. 120 x 140 cm';
+      input.placeholder = TEXTE_V2[placeholderSchluessel] || placeholderFallback;
+      freiWrap.appendChild(input);
+      wrap.appendChild(freiWrap);
+
+      if (grundText) {
+        var grundEl = document.createElement('p');
+        grundEl.className = 'intake-feld-grund';
+        grundEl.id = grundId;
+        grundEl.textContent = grundText;
+        wrap.appendChild(grundEl);
+      }
+
       var sendBtn = document.createElement('button');
-      sendBtn.className = 'intake-freitext-btn';
+      sendBtn.className = 'intake-freitext-btn intake-freitext-btn-block';
       sendBtn.type = 'button';
       sendBtn.textContent = 'Weiter';
+      wrap.appendChild(sendBtn);
+
       var answered = false;
       var lockFreitextRow = function() {
         answered = true;
@@ -3771,14 +4050,40 @@
       input.addEventListener('keydown', function(e) {
         if (e.key === 'Enter') { e.preventDefault(); submit(); }
       });
-      freiWrap.appendChild(input);
-      freiWrap.appendChild(sendBtn);
-      wrap.appendChild(freiWrap);
+
+      // Foto statt Maße (nur im masse-Schritt, Raphael 21.12.2026): ersetzt die Texteingabe
+      // durch den bestehenden Foto-Upload ($uploadInput); uploadImage() markiert den
+      // Schritt bei Erfolg als beantwortet. Eigener Wortlaut für Fenster vs. Überdachung/
+      // Markise (Text-Go ccc-1221-feldtexte-antwort.md); ohne Wortlaut rendert nichts.
+      if (step === 'masse') {
+        var fotoHinweisSchluessel = istFlaechenEingabe ? 'foto_statt_masse_hinweis_ueberdachung' : 'foto_statt_masse_hinweis';
+        var fotoHinweisText = TEXTE_V2[fotoHinweisSchluessel] || '';
+        if (fotoHinweisText) {
+          var fotoHinweis = document.createElement('p');
+          fotoHinweis.className = 'foto-statt-masse-hinweis';
+          fotoHinweis.textContent = fotoHinweisText;
+          wrap.appendChild(fotoHinweis);
+        }
+        var fotoKnopfSchluessel = istFlaechenEingabe ? 'foto_statt_masse_knopf_ueberdachung' : 'foto_statt_masse_knopf';
+        var fotoKnopfText = TEXTE_V2[fotoKnopfSchluessel] || '';
+        if (fotoKnopfText) {
+          var fotoKnopf = document.createElement('button');
+          fotoKnopf.className = 'foto-statt-masse-knopf';
+          fotoKnopf.type = 'button';
+          fotoKnopf.textContent = fotoKnopfText;
+          fotoKnopf.addEventListener('click', function() {
+            self._intakeFotoErsatzWarten = true;
+            if (self.$uploadInput) self.$uploadInput.click();
+          });
+          wrap.appendChild(fotoKnopf);
+        }
+      }
 
       var skipBtn = document.createElement('button');
       skipBtn.className = 'intake-skip-btn';
       skipBtn.type = 'button';
-      skipBtn.textContent = 'Weiß ich nicht';
+      var skipSchluessel = step === 'plz' ? 'feld_ueberspringen_plz' : 'feld_ueberspringen_masse';
+      skipBtn.textContent = TEXTE_V2[skipSchluessel] || 'Weiß ich nicht';
       skipBtn.addEventListener('click', function() {
         if (answered) return;
         lockFreitextRow();
@@ -3792,7 +4097,16 @@
     answerIntakeStep(step, value, label) {
       if (!this._intake) return;
       this._intake.data[step] = value;
-      if (step === 'produkt') this._intake.produktLabel = label;
+      if (step === 'produkt') {
+        this._intake.produktLabel = label;
+        // Befestigung (Raphael 21.12.2026, Text-Go ccc-1221-feldtexte-antwort.md): bei
+        // Flächenprodukten erst jetzt bekannt, wenn die Produkt-Frage selbst lief;
+        // buildIntakeSteps() hat den Schritt sonst (Startknopf/Seitenkontext) schon beim
+        // Start eingeplant.
+        if (istFlaechenProdukt(value) && this._intake.steps.indexOf('befestigung') === -1) {
+          this._intake.steps.splice(this._intake.steps.indexOf('masse') + 1, 0, 'befestigung');
+        }
+      }
       this._lastActivityTime = Date.now();
       this.addMessage(label, 'user');
       this._intake.index += 1;
@@ -3804,11 +4118,31 @@
       werte[feld] = value;
       this.sendIntakeStep(step, werte);
 
-      if (step === 'masse') {
-        this.maybeShowZwischenzahl();
+      if (step === 'befestigung') {
+        // Zusammenfassung/Lead zeigen die Befestigung an Anzahl und Maße angehängt
+        // (Text-Go 21.12.2026, z. B. "6 × 3,5 m, an der Hauswand"); masse_text ist in
+        // ALLOWED_INTAKE_FIELDS schon erlaubt, braucht also keine Backend-Änderung.
+        this._intake.data.masse = this._intake.data.masse ? (this._intake.data.masse + ', ' + label) : label;
+        this.sendIntakeStep('masse', { masse_text: this._intake.data.masse });
+      }
+
+      if (step === 'masse' || step === 'befestigung') {
+        this.weiterNachMasseSchritt();
         return;
       }
       this.renderIntakeStep();
+    }
+
+    /* Nach "masse" oder (Flächenprodukte) "befestigung" weiter: die Zwischenzahl
+       (Richtwert + PLZ-Frage statt des sonst folgenden eigenen plz-Fragetexts) erscheint
+       erst, wenn der nächste Schritt wirklich "plz" ist - sonst normal weiter (z. B. zur
+       Befestigungsfrage nach den Maßen). */
+    weiterNachMasseSchritt() {
+      if (this._intake && this._intake.steps[this._intake.index] === 'plz') {
+        this.maybeShowZwischenzahl();
+      } else {
+        this.renderIntakeStep();
+      }
     }
 
     /* ── Aufnahme-Schritt an den Server melden (Befund P261029-e19e): fire-and-
@@ -4178,6 +4512,10 @@
         page_url: window.location.href,
         lead: { name: name, email: email, phone: phone, art: art || 'kontakt' }
       };
+      // Anzeigen-Suchbegriff (Raphael 21.12.2026), geclippt auf 80 Zeichen; Backend-
+      // Übernahme (Lead-Spalte/Allowlist) ist ein eigener Schritt, hier nur der Versand.
+      var suchbegriff = getSuchbegriff();
+      if (suchbegriff) body.lead.suchbegriff = suchbegriff.slice(0, 80);
       if (_widgetChannel) body.channel = _widgetChannel;
       // Kontakt-Abschluss der Aufnahme melden (Befund P261029-e19e): fire-and-forget,
       // Name/E-Mail/Telefon bleiben außen vor (nicht in ALLOWED_INTAKE_FIELDS, DSGVO).
@@ -4408,11 +4746,27 @@
           // Zähler für die Zusammenfassung (CCC-Lauf 20.12.2026, Register P261221-872d):
           // nur erfolgreiche Uploads zählen, fehlgeschlagene landen im catch-Zweig unten.
           self._uploadedFotoCount = (self._uploadedFotoCount || 0) + 1;
+          // Foto statt Maße (Raphael 21.12.2026): der masse-Schritt gilt mit dem
+          // erfolgreichen Foto als beantwortet (masse leer, Foto zählt oben schon für
+          // die Zusammenfassungs-Zeile "Fotos"); die Aufnahme läuft normal weiter (bei
+          // Flächenprodukten zur Befestigungsfrage, sonst zur Zwischenzahl/PLZ - Richtwert
+          // kommt allein aus intake.data.produkt, weiterNachMasseSchritt() entscheidet).
+          if (self._intakeFotoErsatzWarten && self._intake && self._intake.steps[self._intake.index] === 'masse') {
+            self._intakeFotoErsatzWarten = false;
+            self.trackEvent('foto_statt_masse', { step: 'masse_foto_ersatz' });
+            self._intake.data.masse = '';
+            self._intake.index += 1;
+            self.sendIntakeStep('masse', { masse_text: '' });
+            self.weiterNachMasseSchritt();
+          }
         })
         .catch(function(err) {
           self.hideTypingIndicator();
           self.addMessage(TEXTE_V2.foto_fehler, 'bot');
           if (previewEl) previewEl.remove();
+          // Fehlgeschlagener Ersatz-Upload: Schritt bleibt offen, Besucher kann erneut
+          // versuchen oder stattdessen die Maße eintippen.
+          self._intakeFotoErsatzWarten = false;
         });
       });
     }
@@ -4868,6 +5222,11 @@
         form_link_click: 'form_link_click',
         kaufberater_opened: 'kaufberater_click',
         call_click: 'call_click',
+        // Seitenkontext (Raphael 21.12.2026): eigene EVENT_MAP-Schlüssel, beide auf
+        // bereits erlaubte Track-Werte gemappt (step_reached/photo_uploaded), damit
+        // tools/rollomax_chat_track_workflow.py ALLOWED_EVENTS unverändert bleibt.
+        seitenkontext_start: 'step_reached',
+        foto_statt_masse: 'photo_uploaded',
         // Formular-Chat (Task 9, Namen aus Plan 2026-11-24 Task 6, Track-Allowlist)
         formular_chat_opened: 'formular_chat_opened',
         formular_chat_declined: 'formular_chat_declined',
@@ -4882,6 +5241,13 @@
       var clip = function(v) {
         return v === undefined || v === null || v === '' ? null : String(v).slice(0, 200);
       };
+      // Anzeigen-Suchbegriff (Raphael 21.12.2026) geclippt auf 80 statt 200 Zeichen
+      // (gleiche Grenze wie chat_intake-Felder). Hinweis: tools/rollomax_chat_track_workflow.py
+      // Validate-Track-Node gibt bislang nur die feste Feldliste weiter; ein neues Feld
+      // braucht dort zusätzlich Allowlist+Spalte, bevor es ankommt (Befund an Main).
+      var clip80 = function(v) {
+        return v === undefined || v === null || v === '' ? null : String(v).slice(0, 80);
+      };
       var rawValue = data.value || data.product || data.line || data.variant || data.source || null;
       var payload = {
         session_id: this.sessionId,
@@ -4893,7 +5259,8 @@
         utm_source: clip(params.get('utm_source')),
         utm_medium: clip(params.get('utm_medium')),
         utm_campaign: clip(params.get('utm_campaign')),
-        gclid_present: !!(params.get('gclid') || params.get('gbraid') || params.get('wbraid'))
+        gclid_present: !!(params.get('gclid') || params.get('gbraid') || params.get('wbraid')),
+        suchbegriff: clip80(getSuchbegriff())
       };
 
       fetch(this.apiUrl + '/webhook/track', {
@@ -4964,6 +5331,12 @@
         },
         startKnoepfe: function() {
           return (TEXTE_V2.start_knoepfe || []).slice();
+        },
+        // Seitenkontext (Raphael 21.12.2026): öffnet den Chat und startet die Aufnahme
+        // direkt, mit Produkt (produktKey), sonst Seitenkontext, sonst Produktfrage.
+        startAufnahme: function(produktKey) {
+          var inst = _instances.inline || _instances.bubble;
+          return inst ? inst.apiStartAufnahme(produktKey) : false;
         },
         prefill: function(text) {
           var inst = _instances.inline || _instances.bubble;
