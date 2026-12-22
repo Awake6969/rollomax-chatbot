@@ -37,7 +37,13 @@
     }
     @font-face {
       font-family: 'DM Sans';
-      font-weight: 100 900;
+      /* design-auge-r4 Fund 3, 22.12.2026: die geladene Datei ist die statische
+         Regular-Schnitt-Datei (400), nicht die Variable-Font-Datei. Mit "100 900"
+         deklariert haelt WebKit (iPhone Safari) die Schnitte 500/700 fuer bereits
+         abgedeckt und synthetisiert kein Fett mehr -> Titel/Label/Weiter blieben
+         duenn. Bereich auf den tatsaechlichen Schnitt verengen, dann greift die
+         Fettschnitt-Synthese (kein font-synthesis:none im Widget) wieder. */
+      font-weight: 400;
       font-style: normal;
       font-display: swap;
       src: url('/widget/fonts/DMSans-Regular.woff2') format('woff2');
@@ -437,10 +443,13 @@
     }
     .header-actions { display: flex; gap: 4px; align-items: center; position: relative; }
     .header-btn {
-      width: 44px;
-      height: 44px;
-      min-width: 44px;
-      min-height: 44px;
+      /* design-auge-r4 Fund 5 (M1), 22.12.2026: 44px -> 40px, seit r3 offen. Die drei
+         Symbolknoepfe (Sound, Einstellungen, Schliessen) nahmen am Handy zu viel Breite,
+         "RolloMax Berater" blieb bei "RolloMax Berat…" abgeschnitten. */
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      min-height: 40px;
       border: none;
       background: transparent;
       color: #fff;
@@ -569,6 +578,15 @@
       background: #FFF8F0;
       font-weight: 600;
     }
+    /* design-auge-r4 Fund 4, 22.12.2026: .intake-skip-btn steht standalone (createIntakeCard/
+       createFormularCard haengen ihn direkt an die Karte, keine umschliessende Options-Zeile
+       wie bei .start-chip/.intake-option-btn mit ihrem eigenen 16px-Innenabstand). Ohne eigenen
+       Aussenabstand klebte er links an der Kartenkante und unten ohne Luft am Kartenende
+       ("Desktop ohne Luft zur Trennlinie"). Gleicher 16px-Rand wie Label/Feld/Grund/Weiter. */
+    .intake-skip-btn {
+      display: block;
+      margin: 0 16px 16px;
+    }
 
     /* ── Aufnahme-Karte (Fortschritt, Frage, Auswahlknöpfe) ──────────── */
     .intake-progress {
@@ -581,10 +599,11 @@
       margin: 0 0 6px;
       /* Fund 5: Zaehler klebte an der Kopfkante der Karte. */
       padding-top: 16px;
-      /* design-auge-r2 Fund 6, 21.12.2026: Zaehler stand bei 16px, Uhrzeit (.message-meta
-         Luftpolster 4px auf der 16px-Nachrichtenspalte) bei 20px - zwei linke Kanten
-         direkt untereinander. 4px Angleich an die Uhrzeit-Spalte. */
-      padding-left: 4px;
+      /* design-auge-r4 Fund 5 (N5), 22.12.2026: r2 Fund 6 hatte den Zaehler nur an die
+         damals ebenfalls falsche Uhrzeit-Spalte (4px) angeglichen, beide standen bei
+         20px statt an der 16px-Nachrichtenspalte von Text, Chips und Formular. Jetzt
+         dieselben 16px wie ueberall sonst (.message-meta gleich mit angepasst). */
+      padding-left: 16px;
     }
     .intake-options {
       display: flex;
@@ -643,7 +662,9 @@
     .intake-freitext-btn-block {
       display: block;
       width: calc(100% - 32px);
-      margin: 0 16px 10px;
+      /* design-auge-r4 Fund 4, 22.12.2026: 8px statt 10px, Formular im masse-Schritt
+         (mit Fotohinweis und Fotoknopf darunter) etwas dichter. */
+      margin: 0 16px 8px;
       text-align: center;
     }
     /* Feld-Beschriftung über dem Freitext-Feld (Raphael 21.12.2026): mindestens 15px,
@@ -679,7 +700,8 @@
       font-family: var(--font-body);
       cursor: pointer;
       min-height: 44px;
-      margin: 0 16px 10px;
+      /* design-auge-r4 Fund 4, 22.12.2026: 8px statt 10px, siehe .intake-freitext-btn-block. */
+      margin: 0 16px 8px;
     }
     @media (hover: hover) {
       .foto-statt-masse-knopf:hover { border-color: var(--accent); background: #FFF8F0; }
@@ -940,7 +962,9 @@
       align-items: center;
       gap: 6px;
       margin-top: 4px;
-      padding: 0 4px;
+      /* design-auge-r4 Fund 5 (N5), 22.12.2026: 4px -> 16px, siehe .intake-progress;
+         Uhrzeit stand bisher 12px zu weit links gegenueber Nachrichtentext/Formular. */
+      padding: 0 16px;
     }
     .message.bot .message-meta { flex-direction: row; }
     .message.user .message-meta { flex-direction: row-reverse; }
@@ -1098,7 +1122,9 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      padding: 8px 16px 12px;
+      /* design-auge-r4 Fund 2, 22.12.2026: 12px liess am iPhone kaum Luft zur
+         Antwortblase darueber; 16px. */
+      padding: 8px 16px 16px;
       flex-shrink: 0;
       animation: fadeIn 300ms ease-out;
     }
@@ -1186,10 +1212,11 @@
 
     /* ── Sound toggle ──────────────────────────────────────────────── */
     .sound-btn {
-      width: 44px;
-      height: 44px;
-      min-width: 44px;
-      min-height: 44px;
+      /* design-auge-r4 Fund 5 (M1), 22.12.2026: 44px -> 40px, gleicher Grund wie .header-btn. */
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      min-height: 40px;
       border: none;
       background: transparent;
       color: #fff;
@@ -3922,6 +3949,13 @@
       var self = this;
       var sType = sourceType || 'suggested_action';
       this.$suggestedActions.innerHTML = '';
+      // design-auge-r4 Fund 1, 22.12.2026: renderStartChips() setzt oben die Klasse
+      // 'start-chips' (Zwei-Spalten-Raster), renderSuggestedActions hat sie nie wieder
+      // entfernt. Jede spaetere Antwort-Knopfzeile erbte so das feste Raster und die
+      // .suggested-btn-Pille lief ohne Umbruch in die Nachbarspalte ("Kostenlose
+      // Beratung anfragen" in "Förderung prüfen"). Klasse hier wieder abraeumen, damit
+      // .suggested-actions auf die eigene flex-Zeile zurueckfaellt.
+      this.$suggestedActions.classList.remove('start-chips');
       // Vom Bot gelieferte Knöpfe mit Kontaktabsicht ("Kostenloses Aufmass
       // anfragen", "Beratungstermin vereinbaren" u.ä.) konkurrieren mit der
       // Rückruf-Leiste unten und fallen weg, Plan rollomax-chat-turbo-2026-11-07.
@@ -3943,6 +3977,12 @@
       this.$suggestedActions.classList.remove('hidden');
       this.$suggestedActions.scrollLeft = 0;
       this.updateScrollFade();
+      // design-auge-r4 Fund 2, 22.12.2026: die Knopfzeile liegt ausserhalb von
+      // #messages-area und nimmt beim Einblenden eigene Hoehe weg; scrollToBottom()
+      // aus addMessage() lief vorher, bevor diese Zeile stand, darum halbierte sich
+      // die letzte Antwortzeile hinter den Knoepfen. Nach dem Einblenden erneut ans
+      // Ende scrollen.
+      this.scrollToBottom();
     }
 
     /* ── Startknöpfe (Chips, Texte aus TEXTE_V2) ─────────────────────── */
