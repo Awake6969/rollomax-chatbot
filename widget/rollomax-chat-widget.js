@@ -602,6 +602,14 @@
       padding: 4px 16px 8px;
     }
     .intake-freitext input {
+      /* design-auge-r2 Fund: seit .intake-freitext-btn-block den Weiter-Knopf aus dieser
+         Zeile herausgeholt hat (siehe Kommentar oben), bleibt das Eingabefeld allein in
+         der Flex-Zeile zurueck und schrumpft ohne eigene Breitenangabe auf die Browser-
+         Vorgabe (~170px) statt die Kartenbreite zu fuellen; am Handy riss das den
+         Beispieltext ab. flex:1 plus box-sizing haelt es bei voller Zeilenbreite. */
+      flex: 1 1 auto;
+      width: 100%;
+      box-sizing: border-box;
       min-width: 0;
       min-height: 52px;
       border: 1.5px solid #DDD;
@@ -3774,6 +3782,19 @@
           // genau der Fall zurückkommen, den dieser Anker beheben soll.
           self._botAnkerEl = null;
           anker = vorher;
+          // Befund 2 (Aufnahme-Zustand seitenkontext-1221, 22.12.2026): Eine Aufnahme-
+          // Freitextkarte (Label/Feld/Grund/Weiter) muss immer ganz ohne Scrollen zu sehen
+          // sein, sonst kommt der Besucher nicht weiter. Passt die vorige Bot-Nachricht UND
+          // die komplette Karte bis zum Ende des Weiter-Knopfs nicht gemeinsam in eine
+          // Sichthöhe, gewinnt die Karte: der Anker bleibt bei ihrem eigenen Anfang (el),
+          // die vorige Nachricht darf dafür nach oben aus dem Bild wandern. Options- und
+          // Foto-Schritte haben keinen .intake-freitext-btn und bleiben unverändert.
+          var weiterBtn = el.querySelector && el.querySelector('.intake-freitext-btn');
+          if (weiterBtn) {
+            var vorherHoehe = vorher.getBoundingClientRect().height;
+            var kartenHoeheBisWeiter = weiterBtn.getBoundingClientRect().bottom - el.getBoundingClientRect().top;
+            if (vorherHoehe + kartenHoeheBisWeiter > area.clientHeight) anker = el;
+          }
         }
         var start = anker.getBoundingClientRect().top - area.getBoundingClientRect().top + area.scrollTop;
         // 12px Luft über der verankerten Frage, sonst klebt sie an der Kopfzeile (design-auge 20.12.).
@@ -3966,7 +3987,7 @@
         }
       }
       if (istHauptStartKnopf || knownProdukt) {
-        this.startIntake(knownProdukt);
+        this.startIntake(knownProdukt, text);
       } else {
         this.handleSend(text, 'quick_reply');
       }
@@ -4005,12 +4026,25 @@
 
     /* ── Aufnahme (Plan 2 Task 5, Reihenfolge aus Bass-Antwort Block 4) ──
        F3a: knownProdukt ({wert, text}) kommt vom Startknopf (z. B. "Markise")
-       und ueberspringt die Produkt-Frage, die sonst immer gestellt wurde. ── */
-    startIntake(knownProdukt) {
+       und ueberspringt die Produkt-Frage, die sonst immer gestellt wurde.
+       getippterText (Zusatzbefund 3, 22.12.2026): der tatsaechlich angetippte Knopftext
+       (z. B. "Preis für meine Fenster"), falls startIntake ueber einen Klick kam. Nur in
+       Variante 'keine' relevant: knownProdukt kann vom Seitenkontext stammen, nicht vom
+       Knopf selbst, dann darf die Besuchernachricht nicht den Produktnamen zeigen, den
+       niemand angetippt hat. startAufnahme() ohne Klick uebergibt nichts und behaelt den
+       bisherigen Produktnamen-Fallback. ── */
+    startIntake(knownProdukt, getippterText) {
       if (this.variant === 'keine') {
-        this.handleSend(knownProdukt ? knownProdukt.text : TEXTE_V2.start_knoepfe[0], 'quick_reply');
+        this.handleSend(getippterText || (knownProdukt ? knownProdukt.text : TEXTE_V2.start_knoepfe[0]), 'quick_reply');
         return;
       }
+      // Befund 2 (Aufnahme-Zustand seitenkontext-1221, 22.12.2026): startKnopfAuslösen()
+      // blendete die Start-Chips schon vor dem Aufruf hier aus, apiStartAufnahme() (der
+      // Pfad von window.RolloMaxChat.startAufnahme(), z. B. ein Seiten-Button) tat das nie -
+      // die alten Chips blieben waehrend der ganzen Aufnahme sichtbar und nahmen dem
+      // Nachrichtenbereich genau die Hoehe weg, die Label/Feld/Grund/Weiter am Handy ohne
+      // Scrollen brauchen. Hier an der gemeinsamen Stelle beider Aufrufer ausblenden.
+      this.$suggestedActions.classList.add('hidden');
       this._intake = { steps: buildIntakeSteps(this.variant, !!knownProdukt, knownProdukt && knownProdukt.wert), index: 0, data: {}, produktLabel: '' };
       // Reset für den Doppel-PLZ-Schutz (QA-FAIL ae14930, Fund 3): je Aufnahme neu,
       // sonst würde eine zweite Aufnahme in derselben Sitzung den plz-Schritt fälschlich
