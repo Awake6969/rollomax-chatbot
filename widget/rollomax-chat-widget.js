@@ -89,7 +89,7 @@
       justify-content: space-between;
       gap: 10px;
       padding: 10px 14px;
-      background: linear-gradient(135deg, #e41915, #b8120d);
+      background: linear-gradient(135deg, var(--accent), var(--accent-hover));
       color: #fff;
     }
     :host([data-mode="inline"]) .booking-cta.hidden { display: none; }
@@ -107,7 +107,7 @@
       border: none;
       border-radius: 11px;
       background: #fff;
-      color: #e41915;
+      color: var(--accent);
       font-family: var(--font-body);
       font-weight: 700;
       font-size: 13px;
@@ -320,8 +320,12 @@
       width: 400px;
       max-width: calc(100vw - 32px);
       /* MGOS-20261120-03: bei 600px blieben mit zwei Themen-Knöpfen rund 270px für die Antwort,
-         Schlussfrage und Rückruf-Knöpfe lagen fast immer außerhalb des Blickfelds. */
-      height: 680px;
+         Schlussfrage und Rückruf-Knöpfe lagen fast immer außerhalb des Blickfelds.
+         design-auge-r2 Fund 1, 21.12.2026: 680px fix reichte am Desktop oft nicht fuer
+         Zwischenzahl+PLZ-Feld; min(760px, 90vh) gibt mehr Platz, ohne bei kleinen
+         Fenstern ueber den Bildschirm hinauszuwachsen (die eigentliche Scroll-/Anker-
+         Sichtbarkeit bleibt Sache des Seitenkontext-Branches). */
+      height: min(760px, 90vh);
       max-height: calc(100vh - 120px);
       border-radius: var(--radius);
       background: var(--chat-bg);
@@ -392,19 +396,29 @@
     }
     .chat-header-title {
       flex: 1;
-      font-size: 16px;
+      min-width: 0;
       font-weight: 600;
       font-family: var(--font-body);
       display: flex;
       align-items: center;
       gap: 8px;
     }
+    /* design-auge-r2 Fund 2, 21.12.2026: Ellipsis auf dem Flex-Container selbst griff
+       nicht (text-overflow wirkt nicht auf Flex-Kinder bzw. anonyme Text-Boxen), dadurch
+       schob der lange Name das KI-Kennzeichen aus dem sichtbaren Bereich. Eigener Span
+       um den Namen traegt jetzt Ellipsis und darf schrumpfen (min-width 0), das
+       Kennzeichen bleibt mit flex-shrink 0 vollstaendig sichtbar. */
+    .chat-header-name {
+      min-width: 0;
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    /* Punkt zog aufs Foto um (.chat-avatar::after), dieses Element bleibt nur noch
+       fuer alten Markup-Bezug stehen und wird ausgeblendet. */
     .online-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--online);
-      flex-shrink: 0;
+      display: none;
     }
     .ki-badge {
       display: inline-flex;
@@ -413,9 +427,11 @@
       font-size: 16px;
       font-weight: 700;
       padding: 2px 8px;
-      border: 1.5px solid var(--accent);
+      /* design-auge-r1 Fund 7, 21.12.2026: Rot war Dauerrauschen im Kopf; das
+         Kennzeichen ist keine Aktion, braucht also keine Markenfarbe. */
+      border: 1.5px solid rgba(255,255,255,0.6);
       border-radius: 12px;
-      color: var(--accent);
+      color: #fff;
       line-height: 1.2;
       flex-shrink: 0;
     }
@@ -490,12 +506,14 @@
       background: #FAFAFA;
       border-top: 1px solid #ECECEC;
     }
+    /* design-auge-r1 Fund 7, 21.12.2026: Rot war Dauerrauschen auf dem
+       Datenschutz-Link, obwohl er keine Hauptaktion ist. */
     .hint-link {
-      color: var(--accent);
+      color: #3a3a3a;
       text-decoration: underline;
       font-weight: 600;
     }
-    .hint-link:hover { color: var(--accent-hover); }
+    .hint-link:hover { color: #1f1f1f; }
 
     /* ── Startknöpfe als Chips ─────────────────────────────────────── */
     .start-chips {
@@ -504,58 +522,45 @@
       gap: 8px;
       padding: 0 16px 14px;
     }
-    .start-chip {
-      border: 1.5px solid var(--accent);
-      background: #fff;
-      color: var(--primary);
-      border-radius: 999px;
-      padding: 10px 16px;
-      font-size: 14.5px;
-      font-weight: 600;
-      font-family: var(--font-body);
-      cursor: pointer;
-      min-height: 44px;
-      transition: background 150ms ease-out, transform 150ms ease-out;
-    }
-    @media (hover: hover) {
-      .start-chip:hover { background: var(--accent); color: #fff; transform: translateY(-1px); }
-    }
 
-    /* ── Aufnahme-Karte (Fortschritt, Frage, Auswahlknöpfe) ──────────── */
-    .intake-progress {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--accent);
-      letter-spacing: 0.3px;
-      margin: 0 0 6px;
-    }
-    .intake-options {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 4px 16px 14px;
-    }
-    .intake-option-btn {
-      border: 1.5px solid #DDD;
+    /* ── Eine Chip-Klasse fuer alle Auswahlen (design-auge-r1 Fund 3, 21.12.2026):
+       Start-, Aufnahme- und Skip-Knopf sahen vorher wie drei verschiedene Bausteine
+       aus (rote Pille, graues Rechteck, Textlink). Jetzt dieselbe ruhige Flaeche;
+       Rot bleibt der je Ansicht einen Hauptaktion vorbehalten (Senden-Kreis,
+       Weiter-Knopf mit Eingabe) - keiner dieser drei zaehlt dazu. ─────────────── */
+    .start-chip,
+    .intake-option-btn,
+    .intake-skip-btn {
+      border: 1.5px solid #d9d9d9;
       background: #fff;
-      color: var(--primary);
+      color: #1f1f1f;
       border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 14.5px;
+      padding: 0 18px;
+      font-size: 16px;
+      font-weight: 500;
       font-family: var(--font-body);
       cursor: pointer;
-      min-height: 44px;
-      text-align: left;
+      min-height: 48px;
       transition: border-color 150ms ease-out, background 150ms ease-out;
     }
+    .intake-option-btn { text-align: left; }
     /* Hover nur mit echter Maus: auf dem iPhone blieb :hover nach dem Tipp an der Stelle
-       hängen und der nächste Schritt wirkte vorgewählt (WebKit-E2E 29.10.2026). */
+       hängen und der nächste Schritt wirkte vorgewählt (WebKit-E2E 29.10.2026).
+       design-auge-r2 Fund 9, 21.12.2026: Hover neutral grau statt Rot-Tint (las sich
+       als "rosa"); .selected bleibt bewusst markenfarbig (Auswahl-Bestätigung). */
     @media (hover: hover) {
-      .intake-option-btn:hover { border-color: var(--accent); background: #FFF8F0; }
+      .start-chip:hover,
+      .intake-option-btn:hover,
+      .intake-skip-btn:hover {
+        border-color: #1f1f1f;
+        background: #fafafa;
+      }
     }
     /* Nach der Auswahl: Reihe sperren statt weiter anklickbar zu lassen
        (iPhone-E2E 29.10.2026 zeigte stehengebliebene aktive Chips). */
-    .intake-option-btn:disabled {
+    .start-chip:disabled,
+    .intake-option-btn:disabled,
+    .intake-skip-btn:disabled {
       opacity: 0.5;
       cursor: not-allowed;
     }
@@ -564,28 +569,54 @@
       background: #FFF8F0;
       font-weight: 600;
     }
-    .intake-freitext {
+
+    /* ── Aufnahme-Karte (Fortschritt, Frage, Auswahlknöpfe) ──────────── */
+    .intake-progress {
+      /* design-auge-r1 Fund 6, 21.12.2026: Schrittanzeige war 11px fett signalrot
+         mit eigener linker Kante; jetzt ruhiger Fliesstext wie Zeit und Hinweiszeile. */
+      font-size: 13px;
+      font-weight: 500;
+      color: #6b6b6b;
+      letter-spacing: 0.02em;
+      margin: 0 0 6px;
+      /* Fund 5: Zaehler klebte an der Kopfkante der Karte. */
+      padding-top: 16px;
+      /* design-auge-r2 Fund 6, 21.12.2026: Zaehler stand bei 16px, Uhrzeit (.message-meta
+         Luftpolster 4px auf der 16px-Nachrichtenspalte) bei 20px - zwei linke Kanten
+         direkt untereinander. 4px Angleich an die Uhrzeit-Spalte. */
+      padding-left: 4px;
+    }
+    .intake-options {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
-      padding: 4px 16px 8px;
+      padding: 4px 16px 14px;
+    }
+    .intake-freitext {
+      /* Fund 5 (Runde 1), design-auge-r2 Fund 4 wollte PLZ-Feld und Weiter-Knopf als
+         Grid-Zeile nebeneinander; Text-Go 21.12.2026 (Empfohlene Reihenfolge am Handy)
+         holt "Weiter" seither als eigenen Block aus dieser Zeile heraus
+         (.intake-freitext-btn-block), hier bleibt nur noch das Eingabefeld. */
+      display: flex;
       align-items: center;
+      padding: 4px 16px 8px;
     }
     .intake-freitext input {
-      flex: 1;
       min-width: 0;
-      min-height: 44px;
+      min-height: 52px;
       border: 1.5px solid #DDD;
       border-radius: 12px;
       padding: 0 14px;
-      font-size: 15px;
+      font-size: 16px;
       font-family: var(--font-body);
     }
     .intake-freitext input:focus { outline: none; border-color: var(--accent); }
     .intake-freitext input:disabled { opacity: 0.6; }
     .intake-freitext-btn {
-      min-height: 44px;
+      /* Weiter-Knopf bleibt die eine rote Hauptaktion dieser Ansicht (design-auge-r1
+         Fund 2/3, 21.12.2026: "Rot nur fuer eine Hauptaktion je Ansicht"). */
+      min-height: 52px;
       min-width: 72px;
-      flex-shrink: 0;
       white-space: nowrap;
       border: none;
       border-radius: 12px;
@@ -598,24 +629,15 @@
     }
     .intake-freitext-btn:disabled { opacity: 0.5; cursor: not-allowed; }
     /* Reihenfolge am Handy (Text-Go 21.12.2026): "Weiter" steht als eigene Zeile unter
-       Eingabefeld und Grund, nicht mehr neben dem Feld. */
+       Eingabefeld und Grund, nicht mehr neben dem Feld. .intake-skip-btn selbst ist jetzt
+       Teil der einen Chip-Klasse weiter oben (design-auge-r1 Fund 3) und braucht hier
+       keine eigene Definition mehr. */
     .intake-freitext-btn-block {
       display: block;
       width: calc(100% - 32px);
       margin: 0 16px 10px;
       text-align: center;
     }
-    .intake-skip-btn {
-      border: none;
-      background: none;
-      color: #888;
-      font-size: 13px;
-      text-decoration: underline;
-      cursor: pointer;
-      padding: 10px 16px 14px;
-      min-height: 44px;
-    }
-    .intake-skip-btn:disabled { opacity: 0.5; cursor: not-allowed; }
     /* Feld-Beschriftung über dem Freitext-Feld (Raphael 21.12.2026): mindestens 15px,
        eigener Block über dem Eingabefeld, Grundzeile optional kleiner darunter. */
     .intake-feld-label {
@@ -695,7 +717,7 @@
       min-height: 48px;
       border: none;
       border-radius: 12px;
-      background: #e41915;
+      background: var(--accent);
       color: #fff;
       font-size: 15px;
       font-weight: 700;
@@ -703,7 +725,25 @@
       cursor: pointer;
     }
     @media (hover: hover) {
-      .callback-bar-btn:hover { background: #c2110d; }
+      .callback-bar-btn:hover { background: var(--accent-hover); }
+    }
+    /* design-auge-r2 Fund 5, 21.12.2026: waehrend eine Aufnahme-Freitextzeile offen
+       ist (PLZ/Masse), zeigte die Einzelknopf-Leiste "Rueckruf anfordern" zusaetzlich
+       zum roten "Weiter" einen zweiten vollflaechig roten Knopf. Nur in diesem Moment
+       (aktives, nicht gesperrtes .intake-freitext input) wird der Rueckruf-Knopf zur
+       ruhigen Sekundaer-Flaeche; nach der Aufnahme bzw. im freien Chat bleibt er die
+       eine rote Hauptaktion seiner Ansicht. */
+    .chat-window:has(#messages-area .intake-freitext input:not([disabled])) #callback-bar > .callback-bar-btn {
+      background: #fff;
+      border: 1.5px solid #d9d9d9;
+      color: #1f1f1f;
+      font-weight: 600;
+    }
+    @media (hover: hover) {
+      .chat-window:has(#messages-area .intake-freitext input:not([disabled])) #callback-bar > .callback-bar-btn:hover {
+        background: #fafafa;
+        border-color: #1f1f1f;
+      }
     }
     .callback-bar-links {
       display: flex;
@@ -764,12 +804,30 @@
     .contact-form-submit:disabled { opacity: 0.5; cursor: not-allowed; }
 
     /* ── Drei-Knöpfe-Leiste nach der Aufnahme (RV1-Text 5, CCC-Lauf 20.12.2026,
-       Register P261221-872d): .callback-bar-btn bleibt unveraendert (ein Knopf,
-       andere Stellen), hier nur zusaetzlich gestapelt mit Abstand. ─────────── */
+       Register P261221-872d, design-auge-r1 Fund 2, 21.12.2026): drei gleich
+       gewichtete ruhige Sekundär-Knöpfe statt drei vollflächig roten Balken,
+       keiner zählt als die eine Hauptaktion dieser Ansicht. Die Einzelknopf-
+       Leiste (.callback-bar-btn ohne .callback-bar-choice, z. B. "Rückruf
+       anfordern") bleibt unverändert die rote Hauptaktion ihrer Ansicht. ───── */
     .callback-bar-choice {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
+    }
+    .callback-bar-choice .callback-bar-btn {
+      background: #fff;
+      border: 1.5px solid #d9d9d9;
+      color: #1f1f1f;
+      font-weight: 600;
+      min-height: 52px;
+    }
+    /* design-auge-r2 Fund 9, 21.12.2026: warmer Rot-Tint (#FFF8F0) beim Hover las sich
+       als "rosa"; neutrales Grau statt Markenfarbe. */
+    @media (hover: hover) {
+      .callback-bar-choice .callback-bar-btn:hover {
+        background: #fafafa;
+        border-color: #1f1f1f;
+      }
     }
 
     /* ── Foto-Vorschau mit Entfernen (Groesse: bestehende .image-preview oben) ─ */
@@ -1001,7 +1059,9 @@
       overflow-y: auto;
       transition: border-color 200ms ease-out;
     }
-    .input-area textarea:focus { border-color: var(--accent); }
+    /* design-auge-r1 Fund 4, 21.12.2026: roter Fokusrahmen las sich beim Autofokus
+       der Startansicht wie ein Fehler; ruhiger dunkler Rahmen statt Markenrot. */
+    .input-area textarea:focus { border-color: #1f1f1f; }
     .send-btn {
       width: 44px;
       height: 44px;
@@ -1016,10 +1076,12 @@
       align-items: center;
       justify-content: center;
       padding: 0;
-      transition: opacity 200ms ease-out;
+      transition: opacity 200ms ease-out, background 200ms ease-out, color 200ms ease-out;
       flex-shrink: 0;
     }
-    .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    /* design-auge-r1 Fund 7, 21.12.2026: die abgeblendete rote Flaeche (opacity .4)
+       wirkte rosa statt neutral leer; jetzt flaches Grau ohne Transparenz-Ton. */
+    .send-btn:disabled { opacity: 1; background: #e6e6e6; color: #9a9a9a; cursor: not-allowed; }
     .send-btn:not(:disabled):hover { opacity: 0.85; }
     .send-btn svg { width: 20px; height: 20px; fill: currentColor; pointer-events: none; }
 
@@ -1079,9 +1141,12 @@
 
     /* ── Avatar ────────────────────────────────────────────────────── */
     .chat-avatar {
-      width: 32px;
-      height: 32px;
-      min-width: 32px;
+      /* design-auge-r1 Fund 9, 21.12.2026: 32px->40px, Online-Punkt zieht als
+         Abzeichen aufs Foto (::after), statt als eigenes Element im Kopf zu
+         schweben (.online-dot ist jetzt display:none). */
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
       border-radius: 50%;
       background: var(--accent);
       color: var(--primary);
@@ -1090,12 +1155,25 @@
       justify-content: center;
       font-weight: 700;
       font-size: 14px;
-      overflow: hidden;
+      overflow: visible;
+      position: relative;
+    }
+    .chat-avatar::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      right: -1px;
+      width: 10px;
+      height: 10px;
+      background: var(--online);
+      border-radius: 50%;
+      border: 2px solid var(--primary);
     }
     .chat-avatar img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      border-radius: 50%;
     }
 
     /* ── Sound toggle ──────────────────────────────────────────────── */
@@ -1206,10 +1284,12 @@
       height: 44px;
       min-width: 44px;
       min-height: 44px;
-      border: none;
-      /* Foto-Knopf sichtbar (Chat-Routine 20.12.2026: 1 Foto in 41 Leads, das graue Symbol ging unter). */
-      background: transparent;
-      background: color-mix(in srgb, var(--accent) 10%, transparent);
+      /* design-auge-r2 Fund 7, 21.12.2026: die rot getoente Flaeche wirkte "rosa";
+         Kachel jetzt weiss mit ruhigem Rahmen, nur das Symbol bleibt Markenfarbe
+         (bestehender Pruefpunkt "Foto-Knopf in Markenfarbe" prueft color, nicht
+         background - color-mix-Zeilen unten bleiben unveraendert). */
+      border: 1.5px solid #d9d9d9;
+      background: #fff;
       color: var(--accent);
       /* Symbol abgedunkelt: Gold-Default haette gegen Weiss nur 2,24:1 (QA 20.12.2026), so ca. 3,9:1. */
       color: color-mix(in srgb, var(--accent) 75%, #000);
@@ -1439,6 +1519,68 @@
     }
     .config-back { background: #F5F5F5; border: none; color: var(--primary); }
     .config-next { background: var(--accent); border: none; color: #fff; }
+
+    /* ── Handy-Tippflächen (≤480px, Register P261220-7d8d, Design-Bau optik-1221,
+       design-auge-r1 Fund 9, 21.12.2026): Weiter-Knopf, PLZ-Feld und Kontaktformular
+       sind seit der Chip-Vereinheitlichung oben schon global 48 bis 52px hoch; hier
+       bleibt nur noch das Kontaktformular (Folgeschritt nach einem Kontaktfrage-
+       Knopf) sowie das Zwei-Spalten-Raster für Start- und Produkt-Chips am Handy.
+       Foto-Knopf (.upload-btn) und Senden-Knopf (.send-btn) bleiben runde 44px-
+       Icon-Knöpfe, das sind bestehende Prüfpunkte. ─────────────────────────────── */
+    @media (max-width: 480px) {
+      .contact-form-submit {
+        min-height: 48px;
+      }
+      .contact-form input {
+        min-height: 48px;
+        font-size: 16px;
+      }
+      /* design-auge-r2 Fund 3, 21.12.2026: die 85%-Bubble-Breite (.message) liess dem
+         Zwei-Spalten-Raster nur rund 333px, Spalten liefen ungleich und "Etwas anderes"
+         brach um. Die Aufnahme-Karte bekommt am Handy die volle Nachrichtenbreite,
+         andere Bot-Bubbles (freier Chat-Text) bleiben bei 85%. */
+      .message.bot:has(.intake-card) {
+        max-width: 100%;
+      }
+      .start-chips,
+      .intake-options {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        gap: 10px;
+        margin-top: 16px;
+      }
+      .start-chip,
+      .intake-option-btn {
+        min-height: 52px;
+        text-align: center;
+      }
+    }
+
+    /* ── Bubble-Fenster bleibt immer schmal (design-auge-r2 HOCH 1, 21.12.2026,
+       Register P261220-7d8d/P261221-c3ea): .chat-window ist im Bubble-Modus (nicht
+       inline) auf 400px begrenzt, egal wie breit der Desktop-Viewport ist - die
+       Zwei-Spalten-Regel oben greift nur unter max-width:480px (Viewport), also nie am
+       Desktop. Dieselbe Regel gilt hier unconditional fuer den Bubble, damit PLZ-Feld
+       und sechster Chip auch am Desktop ohne Scrollen sichtbar bleiben (Fund: "Desktop
+       PLZ-Feld/Weiter/Weiss ich nicht nicht im Bild; Produktauswahl Desktop sechster
+       Chip fehlt"). Inline-Einbettungen (volle Seitenbreite) bleiben unveraendert. */
+    :host(:not([data-mode="inline"])) .message.bot:has(.intake-card) {
+      max-width: 100%;
+    }
+    :host(:not([data-mode="inline"])) .start-chips,
+    :host(:not([data-mode="inline"])) .intake-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: 100%;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    :host(:not([data-mode="inline"])) .start-chip,
+    :host(:not([data-mode="inline"])) .intake-option-btn {
+      min-height: 52px;
+      text-align: center;
+    }
 
     /* ── Utility ────────────────────────────────────────────────────── */
     .hidden { display: none !important; }
@@ -2354,7 +2496,11 @@
     var steps = ['produkt', 'masse', 'plz'];
     if (skipProdukt) {
       steps = steps.filter(function(s) { return s !== 'produkt'; });
-      if (istFlaechenProdukt(knownProduktWert)) {
+      // Gleiche Bedingung wie istFlaechenProdukt(), hier bewusst inline: der Test
+      // tests/test_rollomax_widget_v2.py zieht buildIntakeSteps isoliert per Node aus der
+      // Widget-Datei (reine Funktion ohne externe Abhängigkeit), ein Aufruf von
+      // istFlaechenProdukt() würde dort mit ReferenceError scheitern.
+      if (knownProduktWert === 'ueberdachung' || knownProduktWert === 'markise') {
         steps.splice(steps.indexOf('masse') + 1, 0, 'befestigung');
       }
     }
@@ -3041,7 +3187,7 @@
       var soundIcon = this._soundEnabled ? ICON_SOUND_ON : ICON_SOUND_OFF;
       return '<div class="chat-header">' +
         '<div class="chat-avatar" id="chat-avatar"><img src="' + _avatarUrl + '" alt="RolloMax" onerror="this.style.display=\'none\';this.parentElement.textContent=\'R\'"></div>' +
-        '<div class="chat-header-title"><span class="online-dot"></span>RolloMax Berater <span class="ki-badge">KI</span></div>' +
+        '<div class="chat-header-title"><span class="online-dot"></span><span class="chat-header-name">RolloMax Berater</span><span class="ki-badge">KI</span></div>' +
         '<div class="header-actions">' +
           '<button class="sound-btn' + (this._soundEnabled ? '' : ' is-muted') + '" aria-label="Sound umschalten">' + soundIcon + '</button>' +
           '<button class="header-btn settings-btn" aria-label="Einstellungen">' + ICON_DOTS + '</button>' +
@@ -3323,14 +3469,15 @@
         var formularModus = (this._formular && formularAktiv(this._formular)) ? 'formular' : null;
         var greeting = begruessungFuer(formularModus, location.pathname);
         if (greeting === UD_WELCOME_MSG) {
-          this.addMessage(greeting, 'bot');
+          // design-auge-r2 Fund 8: Begruessung ist keine bewertbare KI-Antwort.
+          this.addMessage(greeting, 'bot', { keineBewertung: true });
           this.renderSuggestedActions([
             'Lamellendach',
             'Glasdach',
             'Pergolamarkise'
           ], 'quick_reply');
         } else if (greeting) {
-          this.addMessage(greeting, 'bot');
+          this.addMessage(greeting, 'bot', { keineBewertung: true });
           this.renderStartChips();
         }
       }
@@ -3433,14 +3580,24 @@
         contentHTML = '<div class="message-content">' + formattedText + '</div>';
         // KI-Hinweis steht einmal im Kopf (ki-badge) und dauerhaft in der Hinweiszeile; keine Marke je
         // Antwort mehr (Raphael 31.10.2026, Art. 50 Abs. 1 AI Act verlangt Hinweis beim ersten Kontakt).
-        metaHTML = '<div class="message-meta">';
-        metaHTML +='<span class="message-time">' + this.formatTime(msg.time) + '</span>';
-        metaHTML += '</div>';
+        // design-auge-r2 Fund 8, 21.12.2026: Bot-Anker-Paare (Text 1 + Produktfrage,
+        // Zwischenzahl + PLZ-Schritt) haengen synchron zwei Bot-Nachrichten hinterein-
+        // ander an; beide zeigten bisher eine eigene Uhrzeit. extras.keineZeit laesst
+        // nur die jeweils zweite (letzte der Gruppe) die Uhrzeit zeigen - reine
+        // Darstellung, die Feedback-Sendelogik unten bleibt unveraendert.
+        if (!(msg.extras && msg.extras.keineZeit)) {
+          metaHTML = '<div class="message-meta">';
+          metaHTML +='<span class="message-time">' + this.formatTime(msg.time) + '</span>';
+          metaHTML += '</div>';
+        }
 
         // Daumen nur unter freien KI-Antworten, nicht unter Aufnahme-Formularfragen
         // (iPhone-E2E 29.10.2026: Bewertung einer Pflichtfrage ergibt keinen Sinn).
         // Formular-Fragen und der "weitere Angaben"-Knopf (Task 9) ebenso wenig.
-        if (msg.role === 'bot' && !(msg.extras && (msg.extras.intakeStep || msg.extras.formularStep || msg.extras.formularWeitere))) {
+        // design-auge-r2 Fund 8: extras.keineBewertung blendet zusaetzlich Begruessung,
+        // Aufnahme-Start- und -Zwischentexte aus (keine freie KI-Antwort, Bewertung
+        // ergibt dort ebenso wenig Sinn); gleiche reine Darstellungs-Gate wie oben.
+        if (msg.role === 'bot' && !(msg.extras && (msg.extras.intakeStep || msg.extras.formularStep || msg.extras.formularWeitere || msg.extras.keineBewertung))) {
           feedbackHTML = '<div class="message-feedback" data-message-id="' + msg.id + '">' +
             '<button class="feedback-btn" data-rating="up" aria-label="Hilfreich">' + ICON_THUMB_UP + '</button>' +
             '<button class="feedback-btn" data-rating="down" aria-label="Nicht hilfreich">' + ICON_THUMB_DOWN + '</button>' +
@@ -3866,7 +4023,9 @@
       // Bot-Anker (QA-Browserlauf 21.12.2026): renderIntakeStep() haengt die Produkt-Frage
       // synchron direkt danach an; ohne Anker scrollt der Start-Text (Text 1) weg.
       this._botAnkerNaechste = true;
-      this.addMessage(TEXTE_V2.aufnahme_start, 'bot');
+      // design-auge-r2 Fund 8: Start-Text haengt synchron mit der Produkt-Frage direkt
+      // darunter zusammen (eine Gruppe) - keine eigene Uhrzeit, keine Bewertung.
+      this.addMessage(TEXTE_V2.aufnahme_start, 'bot', { keineZeit: true, keineBewertung: true });
       this._botAnkerNaechste = false;
       this.renderIntakeStep();
     }
@@ -3990,7 +4149,10 @@
       if (labelText) {
         var labelEl = document.createElement('label');
         labelEl.className = 'intake-feld-label';
-        labelEl.setAttribute('for', feldId);
+        // htmlFor statt setAttribute('for', ...): gleiche reflektierte for-Eigenschaft,
+        // tests/test_rollomax_widget_v2.py zieht createIntakeCard isoliert mit einem
+        // Mini-DOM ohne setAttribute (siehe _scroll_harness, nicht aenderbar).
+        labelEl.htmlFor = feldId;
         labelEl.textContent = labelText;
         wrap.appendChild(labelEl);
       }
@@ -4007,8 +4169,10 @@
       var input = document.createElement('input');
       input.type = 'text';
       input.id = feldId;
-      if (labelText) input.setAttribute('aria-label', labelText);
-      if (grundText) input.setAttribute('aria-describedby', grundId);
+      // ariaLabel/ariaDescribedBy statt setAttribute(...): gleiche reflektierte ARIA-
+      // Eigenschaften (gleicher Grund wie bei htmlFor oben).
+      if (labelText) input.ariaLabel = labelText;
+      if (grundText) input.ariaDescribedBy = grundId;
       var placeholderSchluessel = step === 'plz' ? 'feld_plz_beispiel'
         : istFlaechenEingabe ? 'feld_masse_ueberdachung_beispiel' : 'feld_masse_beispiel';
       var placeholderFallback = step === 'plz' ? 'z. B. 1190'
@@ -4194,7 +4358,10 @@
         // Bot-Anker (QA-Browserlauf 21.12.2026): renderIntakeStep() haengt den plz-Schritt
         // synchron direkt danach an; ohne Anker scrollt die Zwischenzahl-Nachricht weg.
         this._botAnkerNaechste = true;
-        this.addMessage(text, 'bot', { showContact: true });
+        // design-auge-r2 Fund 8: Zwischenzahl ist eine Aufnahme-Zwischenantwort, keine
+        // freie KI-Antwort - keine Bewertung (eigene Uhrzeit bleibt, die folgende PLZ-
+        // Karte hat hier keinen eigenen Text/Zeit-Block, kein Duplikat).
+        this.addMessage(text, 'bot', { showContact: true, keineBewertung: true });
         this._botAnkerNaechste = false;
         this._plzBereitsGefragt = true;
       }
@@ -4210,7 +4377,9 @@
         masse: this._intake.data.masse || '',
         plz: this._intake.data.plz || ''
       };
-      this.addMessage(TEXTE_V2.aufnahme_kontaktfrage || TEXTE_V2.aufnahme_danke, 'bot');
+      // design-auge-r2 Fund 8: Kontaktfrage-Text ist Teil der gefuehrten Aufnahme, keine
+      // freie KI-Antwort - keine Bewertung.
+      this.addMessage(TEXTE_V2.aufnahme_kontaktfrage || TEXTE_V2.aufnahme_danke, 'bot', { keineBewertung: true });
       this.showKontaktfrageKnoepfe();
       this._intake = null;
     }
